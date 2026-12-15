@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+  <defs>
+    <linearGradient id="paper" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f5f0e8"/>
+      <stop offset="1" stop-color="#ded5c7"/>
+    </linearGradient>
+    <linearGradient id="mountain" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#53463c"/>
+      <stop offset=".55" stop-color="#292725"/>
+      <stop offset="1" stop-color="#171717"/>
+    </linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" fill="none" stroke="#382f27" stroke-opacity=".09" stroke-width="1"/>
+      <circle cx="0" cy="0" r="2" fill="#382f27" fill-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="1600" fill="url(#paper)"/>
+  <rect x="34" y="34" width="1132" height="1532" fill="none" stroke="#26231f" stroke-width="2"/>
+  <rect x="52" y="52" width="1096" height="1496" fill="url(#grid)"/>
+  <path d="M80 119h160M80 119v54M1120 119H960M1120 119v54M80 1481h160M80 1481v-54M1120 1481H960M1120 1481v-54" fill="none" stroke="#f97316" stroke-width="4"/>
+  <text x="92" y="95" fill="#292725" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="5">FIELD JOURNAL</text>
+  <text x="1108" y="95" fill="#645b51" font-family="monospace" font-size="20" text-anchor="end" letter-spacing="2">VE / 001</text>
+
+  <g fill="none" stroke="#76695d" stroke-width="2" opacity=".66">
+    <path d="M136 329c104-83 189-48 257-104 79-64 123-63 206-24 75 36 142 6 237-36"/>
+    <path d="M112 368c118-79 197-42 279-102 75-56 130-72 205-32 81 43 154 12 253-30"/>
+    <path d="M94 410c124-77 217-39 296-95 88-62 139-76 226-31 86 44 168 7 279-38"/>
+    <path d="M111 451c121-69 222-31 310-87 91-58 152-76 239-32 90 45 185 4 297-35"/>
+    <path d="M132 496c119-61 230-25 323-81 101-61 163-66 251-24 92 44 187 8 270-25"/>
+    <path d="M164 542c105-57 232-20 331-73 100-53 169-62 250-23 81 39 171 10 238-18"/>
+    <path d="M204 589c97-47 228-18 337-63 100-41 165-51 239-20 80 34 162 12 218-10"/>
+  </g>
+
+  <path d="M106 1002 264 845l95 49 151-240 90-149 54-91 62 77 103 183 94 174 124 44 157 177v131H106Z" fill="url(#mountain)"/>
+  <path d="m502 654 103-149 54-91 62 77-86 15-30 47-42-10Z" fill="#f5f0e8"/>
+  <path d="m588 522 71-108 62 77-54-13-34 25Z" fill="#f97316"/>
+  <path d="M640 481c-25-57-12-93 17-124 33-35 22-74 0-108-15-23-18-45-10-69 39 38 66 64 71 103 5 35-24 67-14 102 8 28 31 44 26 86-4 38-42 69-49 113Z" fill="#71665b" opacity=".48"/>
+  <path d="M681 481c-10-31 10-48 24-66 16-21 7-39 0-58-7-17-1-34 11-49 6 20 24 30 27 52 4 28-17 42-9 68 7 20 19 29 13 53Z" fill="#998a7a" opacity=".8"/>
+  <path d="M698 465c5-25 24-39 24-61 0-15-5-23-7-35 21 20 29 37 24 56-3 15-18 25-16 40Z" fill="#f97316"/>
+  <path d="m647 496 31-23 44 14-17 16-24-9-17 16Z" fill="#171717"/>
+
+  <path d="M128 1012c122-91 244-63 367-106 102-36 178-12 271 9 111 25 193-10 306-55v137H128Z" fill="#f5f0e8" fill-opacity=".12"/>
+  <g fill="none" stroke="#f5f0e8" stroke-opacity=".44" stroke-width="3">
+    <path d="M157 932c110-68 191-39 293-89"/>
+    <path d="M184 969c91-45 166-34 241-62"/>
+    <path d="M894 923c65-6 114-31 158-50"/>
+    <path d="M930 960c42-3 77-13 111-28"/>
+  </g>
+  <path d="M82 1122h1036" stroke="#26231f" stroke-opacity=".35" stroke-width="2"/>
+  <text x="96" y="1185" fill="#292725" font-family="Georgia,serif" font-size="65" font-style="italic">Volcano Explorer</text>
+  <text x="100" y="1235" fill="#62594f" font-family="monospace" font-size="20" letter-spacing="5">OBSERVE / UNDERSTAND / PREPARE</text>
+  <path d="M96 1270h1008" stroke="#5d5145" stroke-opacity=".38" stroke-width="2"/>
+
+  <g fill="#302d29">
+    <circle cx="179" cy="1355" r="11"/>
+    <path d="M179 1325v-31m0 122v-31m-30-30h-31m122 0h-31"/>
+    <circle cx="1018" cy="1378" r="5"/>
+    <circle cx="1044" cy="1378" r="5"/>
+    <circle cx="1070" cy="1378" r="5"/>
+  </g>
+  <text x="214" y="1363" fill="#39342f" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="3">IMAGE TRACKING TARGET</text>
+  <text x="214" y="1395" fill="#655c52" font-family="Arial,sans-serif" font-size="17" letter-spacing="1">Keep the full card visible to your camera</text>
+  <path d="M96 1440h1008" stroke="#5d5145" stroke-opacity=".38" stroke-width="2"/>
+  <text x="96" y="1478" fill="#62594f" font-family="monospace" font-size="16" letter-spacing="2">VOLCANO FIELD STUDY</text>
+  <text x="1104" y="1478" fill="#62594f" font-family="monospace" font-size="16" text-anchor="end" letter-spacing="2">TARGET 01</text>
+</svg>
