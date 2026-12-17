@@ -894,3 +894,78 @@
     transition: none;
   }
 }
+
+/* Kartu informasi ringkas di tampilan kamera AR (muncul saat target terdeteksi) */
+.ar-overlay-card {
+  position: absolute;
+  z-index: 4;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: rgb(18 17 16 / 80%);
+  color: var(--color-cream);
+}
+
+.ar-overlay-card__text strong {
+  display: block;
+  font-size: 12.5px;
+}
+
+.ar-overlay-card__text p {
+  display: -webkit-box;
+  margin: 3px 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ar-overlay-card__text small {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-orange-light);
+  font-size: 10px;
+}
+
+.ar-overlay-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ar-overlay-card__actions .ar-control {
+  min-height: 38px;
+}
+
+/* Ponsel: tahap 1–7 jadi dua baris ringkas agar tombol kontrol lebih dekat ke kamera */
+@media (max-width: 600px) {
+  .ar-stage-stepper {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ar-overlay-card {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    padding: 8px 10px;
+  }
+
+  .ar-overlay-card__text p {
+    -webkit-line-clamp: 1;
+  }
+
+  .ar-overlay-card__text small {
+    display: none;
+  }
+
+  .ar-overlay-card__text p {
+    margin-bottom: 6px;
+  }
+}
