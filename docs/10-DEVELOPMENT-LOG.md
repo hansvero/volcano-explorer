@@ -80,3 +80,10 @@ Dokumen ini mencatat riwayat perkembangan implementasi secara kronologis (`10–
 - **Alasan Teknis:** Satu model `.glb` tunggal menghemat ukuran unduhan pengguna, menjaga kesinambungan visual anatomi dari `/explore` ke `/ar`, dan memastikan objek serta efek shader/partikel yang telah teruji pada Pratinjau 3D dapat langsung dipasang ke `anchor.group` MindAR tanpa menulis ulang kode animasi.
 - **Konsekuensi:** Navigasi utama menjadi lebih fokus dengan 4 halaman (`/`, `/explore`, `/ar`, `/mitigation`), dan integrasi akhir WebAR oleh Member A cukup menambatkan grup dari `getSimulationRoot()` ke `anchor.group`.
 - **Validasi:** Seluruh pengujian unit (`volcanoArScene.test.ts`, `target-compiler.test.ts`, `exploreData.test.ts`, `mitigationContent.test.ts`) dan build produksi lulus tanpa regresi.
+
+---
+
+### 2026-12-17 — Integrasi Simulasi 7 Tahap ke Kamera WebAR (Member A)
+- **Cakupan:** Memuat model saat kamera dimulai dan menambatkan `getSimulationRoot()` ke `anchor.group` (skala `1.1`, tegak lurus kartu); kartu informasi ringkas dengan tombol Mulai/Jeda/Lanjutkan; audio ikut terjeda saat target hilang; stepper dua baris di ponsel.
+- **Berkas:** `ArExperience.tsx`, `ArExperience.css`, `arPlacement.ts`, `arPlacement.test.ts`.
+- **Verifikasi:** `typecheck`, `test`, `build` lulus; deteksi dengan kamera tiruan di Chromium. Uji ponsel fisik belum dilakukan.

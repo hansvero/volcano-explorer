@@ -66,3 +66,14 @@ Pengalaman WebAR baru dinyatakan lulus penuh apabila pada minimal satu perangkat
 - **High:** Kamera WebAR gagal menambatkan objek pada kartu target, kontrol simulasi 7 tahap macet, atau model penampang `.glb` gagal dirender.
 - **Medium:** Salah satu berkas audio gagal bertransisi, posisi *floating callout* kurang presisi pada rasio layar tertentu, atau penurunan FPS moderat.
 - **Low:** Ketidaksempurnaan spasi tipografi minor yang tidak menghambat keterbacaan materi maupun pengoperasian kontrol.
+
+---
+
+## 7. Catatan Verifikasi Integrasi AR (17 Desember 2026) — Bukan Uji Perangkat Fisik
+
+Diuji pada Chromium headless (viewport 390×844) dengan **kamera tiruan** berupa gambar kartu `volcano-target.svg`:
+
+- Target terdeteksi dan grup `getSimulationRoot()` tampil di atas kartu (Tahap 1 dan Tahap 7).
+- Target terdeteksi kembali setelah berpindah ke Pratinjau 3D lalu ke Kamera WebAR.
+
+**Belum diuji:** kamera belakang ponsel, kestabilan pelacakan, target hilang, FPS, dan audio. `T12` dan `T13` tetap **MENUNGGU VALIDASI PERANGKAT FISIK**.

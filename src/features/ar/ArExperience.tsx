@@ -25,6 +25,7 @@ import {
 } from './geologicalSimulation'
 import { VolcanoAudioManager } from './VolcanoAudioManager'
 import { VolcanoArScene } from './volcanoArScene'
+import { createCardMount } from './arPlacement'
 import './ArExperience.css'
 
 type ArStatus =
@@ -183,6 +184,7 @@ export function ArExperience() {
   const [previewReady, setPreviewReady] = useState(false)
   const [cameraPreset, setCameraPreset] = useState<PreviewCameraPreset>('overall')
   const [audioMuted, setAudioMuted] = useState(false)
+  const [showArInfo, setShowArInfo] = useState(true)
   const [snapshot, setSnapshot] = useState<GeologicalSimulationSnapshot>(() =>
     new GeologicalSimulationController().getSnapshot(),
   )
@@ -226,6 +228,8 @@ export function ArExperience() {
     const runtime = runtimeRef.current
     if (runtime) {
       stopRuntime(runtime, cameraStartedRef.current)
+      // Hapus frame 3D terakhir agar tidak membeku di viewport
+      runtime.renderer.clear()
     }
     cameraStartedRef.current = false
     if (anchorRef.current) {
@@ -433,6 +437,9 @@ export function ArExperience() {
         return
       }
 
+      const arScene = await ensureArSceneLoaded(currentAttempt)
+      if (!arScene || currentAttempt !== attemptRef.current) return
+
       try {
         if (!runtimeRef.current) {
           const { MindARThree } = await import(
@@ -457,7 +464,8 @@ export function ArExperience() {
           runtime.scene.add(ambientLight, keyLight)
 
           const anchor = runtime.addAnchor(0)
-          // TODO (Integrasi AR): Hubungkan grup 3D simulasi 7 tahap dari mode Non-AR ke anchor.group ini
+          // Integrasi AR: tambatkan grup simulasi 7 tahap di atas kartu target
+          anchor.group.add(createCardMount(arScene.getSimulationRoot()))
 
           // Mandatory rule: Do NOT auto-start simulation when marker is detected
           anchor.onTargetFound = () => {
@@ -469,6 +477,7 @@ export function ArExperience() {
             if (simulation) {
               syncSnapshot(simulation.pause())
             }
+            audioManagerRef.current?.pause()
             setStatus('not-found')
           }
           runtimeRef.current = runtime
@@ -761,6 +770,44 @@ export function ArExperience() {
                 <div className="ar-scanner__hint">
                   <span aria-hidden="true" />
                   Arahkan kamera ke kartu target untuk menambatkan model gunung
+                </div>
+              )}
+              {isTargetDetected && (
+                <div className="ar-overlay-card">
+                  {showArInfo && (
+                    <div className="ar-overlay-card__text" aria-live="polite">
+                      <strong>{activeStageDef.title}</strong>
+                      <p>{activeStageDef.causeText}</p>
+                      <small>Amati: {activeStageDef.visualIndicators[0]}</small>
+                    </div>
+                  )}
+                  <div className="ar-overlay-card__actions">
+                    <button
+                      className="ar-control ar-control--primary"
+                      onClick={
+                        snapshot.playbackState === 'running'
+                          ? handlePauseSimulation
+                          : snapshot.playbackState === 'paused'
+                            ? handleResumeSimulation
+                            : handleStartSimulation
+                      }
+                      type="button"
+                    >
+                      {snapshot.playbackState === 'running'
+                        ? 'Jeda'
+                        : snapshot.playbackState === 'paused'
+                          ? 'Lanjutkan'
+                          : 'Mulai Simulasi'}
+                    </button>
+                    <button
+                      aria-expanded={showArInfo}
+                      className="ar-control"
+                      onClick={() => setShowArInfo((value) => !value)}
+                      type="button"
+                    >
+                      {showArInfo ? 'Sembunyikan info' : 'Tampilkan info'}
+                    </button>
+                  </div>
                 </div>
               )}
               <div className="ar-scanner__frame" aria-hidden="true">
