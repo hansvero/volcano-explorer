@@ -2,15 +2,17 @@
 
 Dokumentasi aset aktif Volcano Explorer.
 
-- [ASSET-REGISTER.md](./ASSET-REGISTER.md) — 27 aset aktif, terkelompok
+- [ASSET-REGISTER.md](./ASSET-REGISTER.md) — 34 aset aktif, terkelompok
   menurut model/target, audio, procedural VFX, UI, dan konten.
 - [LICENSE-SUMMARY.md](./LICENSE-SUMMARY.md) — ringkasan lisensi dan atribusi.
 - [SOURCE-LICENSE-AUDIT.md](./SOURCE-LICENSE-AUDIT.md) — audit terperinci
   provenance, lisensi, modifikasi, dan penggunaan aset.
 - [references/source-links.md](./references/source-links.md) — tautan sumber
-  aktif untuk audio, model, target, dan rujukan resmi.
-- [audio/README.md](./audio/README.md) — spesifikasi dan pemetaan tujuh SFX.
+  aktif untuk audio, model, target, serta sumber ilmiah keenam struktur `/explore`.
+- [../docs/audio-narration-assets.md](../docs/audio-narration-assets.md) —
+  inventaris tujuh berkas narasi aktif dan status provenance/lisensinya.
+- [../docs/narration-scripts.md](../docs/narration-scripts.md) — naskah
+  referensi untuk tujuh tahap simulasi.
 
-Folder dokumentasi lama, source-copy, file model inspeksi, screenshot lama,
-dan kandidat simulasi yang tidak dipakai telah dihapus. Hanya aset aktif
-yang dicatat di registry.
+Sumber dan catatan lisensi yang tidak dapat diverifikasi ditandai secara
+eksplisit; aset runtime tidak dihapus sebagai bagian dari dokumentasi.

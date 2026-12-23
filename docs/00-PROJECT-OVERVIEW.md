@@ -7,7 +7,7 @@
 - **Bidang Kajian:** Multimedia interaktif, visualisasi grafika 3D, simulasi proses geologi, dan Web Augmented Reality
 - **Komposisi Tim:** 2 anggota pengembang
 - **Periode Pengerjaan:** 10–26 Desember 2026
-- **Pembaruan Terakhir:** 15 Desember 2026
+- **Pembaruan Terakhir:** 23 Desember 2026
 - **Versi Dokumen:** 2.0
 
 ## 2. Latar Belakang
@@ -39,7 +39,7 @@ Pelajar sekolah menengah, mahasiswa, tenaga pendidik geografi/kebumian, serta ma
 2. **Eksplorasi Anatomi 3D (`/explore`)** — Penampang 3D stratovolkano dan zona subduksi dalam kondisi tenang dengan 6 titik interaksi (*3D-to-2D projected hotspots*), *smooth camera focus*, kartu dialog putih melayang (*floating callout*), dan panel detail komponen.
 3. **WebAR & Simulasi Geologi 7 Tahap (`/ar`)** — Pengalaman ganda yang memadukan mode **Pratinjau Penampang 3D (Non-AR)** dan mode **Kamera WebAR (MindAR)** menggunakan kartu target `volcano.mind`, pengendali simulasi 7 tahap, shader GLSL prosedural, sistem partikel erupsi, serta 7 efek suara berbasis Web Audio API.
 4. **Edukasi Mitigasi (`/mitigation`)** — Selector interaktif 4 tingkat status gunung api PVMBG, tab 3 fase keselamatan (Pra-Erupsi, Saat Erupsi, Pasca-Erupsi), 6 kartu deteksi dini tanda alam, 5 kartu bahaya vulkanik, dan pranala resmi MAGMA Indonesia serta BNPB.
-5. **Dokumentasi Teknis & Registrasi Aset** — Spesifikasi rekayasa pada folder `docs/` dan pencatatan lisensi/provenance aset pada `assets-documentation/`.
+5. **Dokumentasi Teknis & Registrasi Aset** — Spesifikasi rekayasa pada folder `docs/` dan pencatatan sumber/hak penggunaan aset pada `assets-documentation/`; informasi yang belum terbukti ditandai belum terverifikasi.
 
 ### Di Luar Ruang Lingkup
 - Halaman simulasi skematis 5 tahap terpisah (`/simulation`), checklist tas siaga berbasis penyimpanan lokal, dan modul kuis evaluasi (`/quiz`) — seluruhnya telah dikeluarkan agar fokus pengalaman terpusat pada 4 halaman inti di atas.
@@ -55,7 +55,7 @@ Visualisasi dalam Volcano Explorer merupakan penyederhanaan edukatif untuk mempe
 - Aplikasi dijalankan pada peramban web modern yang mendukung WebGL 2, ES Modules, dan Web Audio API (Chrome, Safari, Edge, atau Firefox terbaru).
 - Mode Kamera WebAR membutuhkan perangkat dengan kamera belakang, dukungan `navigator.mediaDevices.getUserMedia`, serta konteks jaringan aman (*HTTPS* atau `localhost`).
 - Beban partikel dan resolusi piksel dibatasi secara adaptif agar tetap ringan pada perangkat seluler kelas menengah.
-- Seluruh aset eksternal wajib memiliki catatan sumber, status hak pakai, dan atribusi yang terverifikasi di `assets-documentation/ASSET-REGISTER.md`.
+- Setiap aset memiliki catatan sumber dan status hak pakai di `assets-documentation/ASSET-REGISTER.md`; informasi yang belum didukung bukti ditandai belum terverifikasi.
 
 ## 9. Kriteria Keberhasilan Proyek
 - Keempat route aktif (`/`, `/explore`, `/ar`, `/mitigation`) berfungsi penuh, responsif di desktop maupun seluler, serta bebas dari tautan rusak.

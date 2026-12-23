@@ -1,16 +1,13 @@
 # Active Source Links
 
-Tanggal pemeriksaan: **15 Desember 2026**.
+Tanggal pemeriksaan: **23 Desember 2026**.
 
 ## Model utama & target
 
 - Model runtime:
-  `public/assets/models/volcano-meshy-cutaway.glb`
-- Sumber pembuatan: [Meshy AI](https://www.meshy.ai/)
-- Ketentuan lisensi platform:
-  [Meshy AI Terms of Use](https://www.meshy.ai/terms-of-use)
-- Status: paket akun pembuat belum diverifikasi; jangan klaim hak komersial
-  eksklusif.
+  `public/assets/models/volcano-cutaway.glb`
+- Sumber, pembuat, dan hak penggunaan model belum terverifikasi; jangan
+  menyimpulkan provenance dari referensi ilmiah yang tercantum di bawah.
 - Target SVG: `public/assets/markers/volcano-target.svg`
 - Target MindAR: `public/assets/markers/volcano.mind`
 - Dokumen compiler MindAR:
@@ -48,6 +45,44 @@ Tanggal pemeriksaan: **15 Desember 2026**.
     <https://upload.wikimedia.org/wikipedia/commons/b/b9/Explosion-LS100155.ogg>
 - Lisensi CC BY-SA 4.0:
   <https://creativecommons.org/licenses/by-sa/4.0/>
+
+## Rujukan ilmiah anatomi — `/explore`
+
+Rujukan ini mendukung isi edukasi per struktur dan tidak menyatakan asal
+atau lisensi model GLB. Setiap tautan diperiksa dengan pengambilan halaman
+sumber; konten PDF USGS juga diekstrak untuk memastikan pembahasan lapisan.
+
+1. Kawah — NPS, [Volcanic Craters](https://www.nps.gov/articles/000/volcanic-craters.htm).
+2. Pipa Kepundan — NPS, [Anatomy of a Volcano](https://www.nps.gov/subjects/volcanoes/anatomy-of-a-volcano.htm).
+3. Retakan Samping:
+   - USGS, [Dike](https://volcanoes.usgs.gov/vsc/glossary/dike.html) — intrusi magma memotong lapisan batuan.
+   - USGS, [Principal Types of Volcanoes](https://pubs.usgs.gov/gip/volc/types.html) — dike dan struktur stratovolkano.
+   - Geology.com, [Igneous Rocks and Volcanic Landforms](https://geology.com/rocks/igneous-and-volcanic-structures/) — artikel Terri Cook, M.S.; menjelaskan dike dan sill.
+4. Lapisan Stratovolkano:
+   - USGS, [Principal Types of Volcanoes](https://pubs.usgs.gov/gip/volc/types.html).
+   - USGS, [Volcanoes!: Lesson 1 (PDF)](https://pubs.usgs.gov/gip/70043848/lesson-1.pdf) — menyebut lapisan tefra berselang-seling dengan aliran lava.
+5. Dapur Magma:
+   - USGS, [Magma Chamber](https://volcano.wr.usgs.gov/vsc/glossary/magma_chamber.html) — penyimpanan magma di bawah vent sebelum erupsi.
+   - NPS, [Anatomy of a Volcano](https://www.nps.gov/subjects/volcanoes/anatomy-of-a-volcano.htm) — hubungan reservoir magma, conduit, dan vent.
+6. Zona Subduksi & Mantel:
+   - USGS, [Dynamic Planet](https://volcanoes.usgs.gov/about/edu/dynamicplanet/nutshell.php).
+   - NPS, [Subduction Zones](https://www.nps.gov/subjects/geology/plate-tectonics-subduction-zones.htm) — tautan kanonis `www.nps.gov`; tautan lama `home.nps.gov` tidak dipakai karena gagal diakses saat pemeriksaan.
+
+## Rujukan ilmiah simulasi — `/ar`
+
+Sumber berikut ditampilkan bersama materi tahap aktif di panel simulasi, bukan
+sebagai teks yang menutupi model atau kamera. ID tahap mengacu pada data
+`src/features/ar/geologicalSimulation.ts`.
+
+1. Kondisi awal gunung berapi — USGS, [Restful or restless? How we recognize volcanic 'unrest'](https://www.usgs.gov/observatories/calvo/news/restful-or-restless-how-we-recognize-volcanic-unrest).
+2. Pembentukan magma — USGS, [Dynamic Planet](https://volcanoes.usgs.gov/about/edu/dynamicplanet/nutshell.php).
+3. Pergerakan magma menuju kerak bumi:
+   - NPS, [Volcanic Eruptions](https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm).
+   - USGS, [Dike](https://volcanoes.usgs.gov/vsc/glossary/dike.html).
+4. Akumulasi magma di dapur magma — NPS, [Volcanic Eruptions](https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm).
+5. Peningkatan tekanan dan eksolusi gas — NPS, [Volcanic Eruptions](https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm).
+6. Aktivitas vulkanik menjelang erupsi — USGS, [How can we tell when a volcano will erupt?](https://www.usgs.gov/faqs/how-can-we-tell-when-volcano-will-erupt).
+7. Erupsi gunung berapi — USGS, [How Do Volcanoes Erupt?](https://www.usgs.gov/faqs/how-do-volcanoes-erupt).
 
 ## Rujukan resmi
 

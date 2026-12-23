@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ACESFilmicToneMapping,
-  Color,
-  DirectionalLight,
-  HemisphereLight,
   PerspectiveCamera,
   Scene,
-  SRGBColorSpace,
   Vector3,
   WebGLRenderer,
 } from 'three'
@@ -19,13 +14,17 @@ import {
 } from '../../data/exploreComponents'
 import { VolcanoArScene } from '../ar/volcanoArScene'
 import {
+  configureVolcanoPreviewLighting,
+  configureVolcanoRenderer,
+} from '../ar/volcanoRendering'
+import {
   calculateFloatingCalloutLayout,
   isFocusComplete,
   lerpFocus,
 } from './exploreFocus'
 import './ExploreExperience.css'
 
-const MODEL_PATH = '/assets/models/volcano-meshy-cutaway.glb'
+const MODEL_PATH = '/assets/models/volcano-cutaway.glb'
 const INITIAL_CAMERA = new Vector3(0.42, 0.32, 1.42)
 const INITIAL_TARGET = new Vector3(0, 0.12, 0)
 
@@ -82,21 +81,14 @@ export function ExploreExperience() {
         sceneRef.current = volcanoScene
 
         const scene = new Scene()
-        scene.background = new Color('#11100f')
-        scene.add(
-          new HemisphereLight(0xffeedb, 0x33261f, 2.25),
-          new DirectionalLight(0xfff1dc, 3.2),
-        )
+        configureVolcanoPreviewLighting(scene)
         scene.add(volcanoScene.root)
 
         const camera = new PerspectiveCamera(38, 1, 0.02, 40)
         camera.position.copy(INITIAL_CAMERA)
 
         renderer = new WebGLRenderer({ canvas, antialias: true })
-        renderer.outputColorSpace = SRGBColorSpace
-        renderer.toneMapping = ACESFilmicToneMapping
-        renderer.toneMappingExposure = 1.12
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
+        configureVolcanoRenderer(renderer)
 
         controls = new OrbitControls(camera, canvas)
         controls.enableDamping = true
@@ -369,6 +361,22 @@ export function ExploreExperience() {
               <h2>{activeComponent.name}</h2>
               <span>{activeComponent.geologicalTerm}</span>
               <p>{activeComponent.description}</p>
+              <div className="explore-sources">
+                <span className="explore-sources__label">Sumber</span>
+                <ul>
+                  {activeComponent.references.map((reference) => (
+                    <li key={reference.url}>
+                      <a
+                        href={reference.url}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        {reference.institution} — {reference.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </article>
             {loading && (
               <div className="explore-viewer__state" role="status">
@@ -419,6 +427,22 @@ export function ExploreExperience() {
             <p className="explore-info-card__description">
               {activeComponent.description}
             </p>
+            <div className="explore-sources">
+              <span className="explore-sources__label">Sumber</span>
+              <ul>
+                {activeComponent.references.map((reference) => (
+                  <li key={reference.url}>
+                    <a
+                      href={reference.url}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {reference.institution} — {reference.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div className="explore-info-card__fact">
               <strong>FAKTA GEOLOGI</strong>
               <p>{activeComponent.fact}</p>

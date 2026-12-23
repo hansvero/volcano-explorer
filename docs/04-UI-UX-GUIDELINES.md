@@ -46,27 +46,31 @@ Pada layar lebar, menu tampil sejajar secara horizontal dengan penanda aktif yan
 ### 5.2 Eksplorasi Anatomi 3D (`/explore`)
 1. ** Tata Letak Split Workspace:** Kolom kiri berupa viewport penampang 3D interaktif; kolom kanan berupa panel daftar 6 komponen anatomi beserta kartu detail ilmiah.
 2. **Pin Hotspot 3D-ke-2D:** Enam pin bulat bernomor `1–6` melayang mengikuti proyeksi koordinat komponen saat model diputar atau diperbesar.
-3. **Floating Callout Card & Leader Line:** Saat komponen dipilih, muncul kartu dialog berwarna putih bersih (`#FFFFFF`) di dalam area viewport dengan sudut membulat halus, bayangan lembut, tombol tutup (`×`), serta garis penunjuk SVG berwarna oranye (`#F97316`) yang menghubungkan kartu langsung ke titik pin komponen. Posisi kartu otomatis dijaga tetap berada minimal `16 px` di dalam tepi kanvas (*auto-clamping*) agar tidak pernah terpotong pada layar sempit.
+3. **Floating Callout Card & Leader Line:** Pada desktop dan tablet, pemilihan komponen menampilkan kartu dialog putih (`#FFFFFF`) di viewport, lengkap dengan tombol tutup (`×`) dan garis penunjuk oranye (`#F97316`). Posisi kartu di-clamp minimal `16 px` dari tepi kanvas. Pada ponsel (`≤ 600 px`), kartu dan garis overlay disembunyikan agar tidak menutupi model; kartu detail yang sama ditempatkan tepat di bawah viewer dan sebelum daftar komponen.
 
 ### 5.3 WebAR & Simulasi Geologi 7 Tahap (`/ar`)
-1. **Area Visualisasi Utama (Kolom Kiri):**
-   - Pengalih tab mode tampilan: **Kamera WebAR (MindAR)** dan **Pratinjau Penampang 3D (Non-AR)**.
-   - Viewport utama dengan lencana status di kiri atas, tombol ikon audio bisu/suara (`🔊 / 🔇`) yang ringkas di kanan atas tanpa menutupi model 3D, bingkai penanda pemindaian pada mode AR, serta tombol *chip* preset sudut kamera di kanan bawah pada mode Pratinjau 3D.
+1. **Area Visualisasi Utama:**
+   - Header menyesuaikan mode aktif: mode WebAR mempertahankan judul dan deskripsi WebAR; mode Pratinjau 3D memakai label **SIMULASI GEOLOGI INTERAKTIF**, judul **Volcano Explorer**, dan deskripsi simulasi geologi.
+   - Pengalih tab mode tampilan: **Kamera WebAR (MindAR)** dan **Eksplorasi 3D Interaktif**.
+   - Viewport utama dengan lencana status di kiri atas, kontrol bisu/suara efek audio (`🔊 / 🔇`) yang ringkas di kanan atas tanpa menutupi model 3D, bingkai penanda pemindaian pada mode AR, serta tombol *chip* preset sudut kamera di kanan bawah pada mode Pratinjau 3D.
    - Baris status kamera/pratinjau beserta tombol kendali kamera (`Mulai kamera`, `Hentikan kamera`, `Reset kamera`).
-   - **Panel Pengendali Simulasi 7 Tahap** (ditempatkan di bawah viewport agar model 3D tetap terlihat utuh): indikator status & persentase progres, bilah progres, *stepper* 7 tombol tahap (`1. Normal` s/d `7. Erupsi`), tombol aksi pemutaran (`Mulai Simulasi`, `Jeda`, `Lanjutkan`, `Tahap Sebelumnya`, `Tahap Berikutnya`, `Ulangi Simulasi`), pengatur skala durasi, serta kartu penjelasan ilmiah tahap aktif.
-2. **Kartu Target Ekspedisi (Kolom Kanan / Bawah pada Seluler):** Pratinjau gambar `volcano-target.svg` berasio `3:4` dengan tautan unduh langsung, langkah penggunaan bernomor `1–3`, dan keterangan atribusi teknis.
+   - **Bar narator ringkas (hanya Pratinjau 3D Non-AR):** menampilkan nomor dan judul tahap, status narasi, ulangi narasi, toggle narator, serta mute khusus narator. Bar ini tidak mengendalikan timeline.
+   - **Panel Pengendali Simulasi 7 Tahap:** menampilkan perjalanan/progres keseluruhan berbasis durasi timeline aktual, grid tahap responsif (`7` kolom desktop, `4` tablet, `2` seluler), serta panel kontrol tunggal untuk mulai/jeda/lanjut, navigasi tahap, dan ulangi. Pengaturan kecepatan/durasi dan accordion sumber ditempatkan terpisah di bagian bawah.
+   - Pada **Pratinjau 3D Non-AR**, kartu penjelasan mengikuti tahap aktif dan tetap tersedia saat simulasi berjalan maupun dijeda. Kartu ditempatkan di alur halaman setelah panel pengendali simulasi, di luar viewport 3D, pada desktop, tablet, dan ponsel agar tidak menutupi model. Mode AR mempertahankan penempatan kartu setelah panel pengendali.
+   - Pada **Pratinjau 3D Non-AR**, workspace menggunakan lebar konten yang diperluas dan viewport yang lebih tinggi; kartu target ekspedisi dan informasi model tidak ditampilkan.
+2. **Kartu Target Ekspedisi (mode Kamera WebAR saja):** Pratinjau gambar `volcano-target.svg` berasio `3:4` dengan tautan unduh langsung, langkah penggunaan bernomor `1–3`, dan keterangan atribusi teknis.
 
 ### 5.4 Edukasi Mitigasi (`/mitigation`)
 1. **Header Pengantar:** Judul halaman dan penegasan bahwa panduan mengacu pada otoritas resmi kebencanaan.
 2. **Empat Seksi Bernomor (`01`–`04`):**
    - `01` Selector kartu 4 tingkat status gunung api PVMBG dengan panel detail dinamis dan kotak keterkaitan tahap simulasi WebAR.
    - `02` Tab 3 fase keselamatan (Pra-Erupsi, Saat Erupsi, Pasca-Erupsi) berisi daftar langkah tindakan konkret.
-   - `03` Grid responsif 6 kartu deteksi dini tanda alam berikon SVG orisinal dan berlabel tahap geologi terkait.
+   - `03` Grid responsif 6 kartu deteksi dini tanda alam berikon SVG dan berlabel tahap geologi terkait.
    - `04` Grid 5 kartu bahaya vulkanik utama lengkap dengan istilah internasional dan deskripsi karakter bahayanya.
 3. **Blok Rujukan Resmi & CTA:** Tautan keluar menuju portal MAGMA Indonesia (PVMBG) dan BNPB serta ajakan kembali mengamati simulasi di `/ar`.
 
 ## 6. Prinsip Interaksi, Responsivitas & Aksesibilitas
 - **Kendali Penuh di Tangan Pengguna:** Kamera WebAR maupun pemutaran simulasi/audio tidak pernah berjalan otomatis saat halaman baru dibuka; keduanya menunggu tindakan eksplisit pengguna.
 - **Ukuran Sentuh Ramah Seluler:** Tombol kontrol utama memiliki tinggi minimal `40–44 px` dengan jarak antar-tombol yang mencegah salah sentuh pada pengoperasian satu tangan di ponsel.
-- **Bebas Overflow Horizontal:** Seluruh tata letak diuji hingga lebar minimum `320 px`; *stepper* 7 tahap dan grid kartu otomatis menyesuaikan jumlah kolom pada *breakpoint* tablet (`≤ 960 px`) dan ponsel (`≤ 600 px`).
+- **Bebas Overflow Horizontal:** Seluruh tata letak diuji hingga lebar minimum `320 px`; grid tahap menyesuaikan jumlah kolom pada *breakpoint* tablet (`≤ 960 px`) dan ponsel (`≤ 600 px`), dengan tombol kontrol yang tetap mudah disentuh.
 - **Aksesibilitas Keyboard & Gerak Terbatas:** Fokus elemen interaktif ditandai *outline* `2px solid var(--color-orange-light)`, perubahan status penting diumumkan melalui `aria-live="polite"`, dan aturan `@media (prefers-reduced-motion: reduce)` menonaktifkan transisi CSS berlebih bagi pengguna yang sensitif terhadap gerakan.

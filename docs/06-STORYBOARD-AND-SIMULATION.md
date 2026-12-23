@@ -3,7 +3,7 @@
 ## 1. Konsep Naratif Pembelajaran
 **Volcano Explorer** menyajikan alur pembelajaran sebab-akibat geologi yang runtut dari kedalaman litosfer hingga permukaan bumi. Setelah pengguna mengenal enam komponen anatomi statis pada halaman **Eksplorasi (`/explore`)**, pengguna beralih ke halaman **WebAR & Simulasi (`/ar`)** untuk mengamati bagaimana interaksi penunjaman lempeng tektonik di zona subduksi menghasilkan pasokan magma, meningkatkan tekanan gas di dalam dapur magma dan pipa kepundan, memicu aktivitas seismik pra-erupsi, hingga melepaskan energi pada letusan puncak.
 
-> **Status Implementasi:** Seluruh 7 tahap simulasi geologi, custom GLSL shaders, sistem partikel/instanced VFX, kontrol timeline, dan 7 efek suara Web Audio API telah selesai diimplementasikan pada `/ar` (mode Pratinjau Penampang 3D selesai penuh; grup `VolcanoArScene.getSimulationRoot()` siap ditambatkan ke `anchor.group` MindAR). Rancangan simulasi skematis 5 tahap terdahulu (`/simulation`) telah digantikan sepenuhnya oleh dokumen ini.
+> **Status Implementasi:** Tujuh tahap, shader, VFX, timeline, audio, dan integrasi grup `VolcanoArScene.getSimulationRoot()` dengan `anchor.group` tersedia di `/ar`. Pengujian kamera dan tracking pada smartphone fisik masih menunggu. Rancangan skematis 5 tahap (`/simulation`) sudah dikeluarkan dari aplikasi.
 
 ## 2. Diagram Alur Pengalaman Pengguna
 
@@ -25,7 +25,7 @@ flowchart LR
 
 ## 3. Matriks Terpadu Visual Prosedural & Audio 7 Tahap
 
-Durasi baku pemutaran berurutan pada skala standar (`1,0×`) berjumlah **83 detik** (`8 + 12 + 11 + 11 + 12 + 13 + 16` detik) dengan interpolasi parameter halus (`THREE.MathUtils.lerp` & transisi bobot `0,75` detik) serta *crossfade* audio `1,0` detik antar-tahap.
+Durasi baku pemutaran berurutan tanpa metadata narasi pada skala standar (`1,0×`) berjumlah **83 detik** (`8 + 12 + 11 + 11 + 12 + 13 + 16` detik). Pada Pratinjau 3D, metadata MP3 menggantikan durasi default tiap tahap; skala durasi menyesuaikan laju pemutaran narasi dan timeline, dengan jeda visual tetap tepat `2,5` detik setelahnya. Transisi bobot visual berlangsung `0,75` detik dan efek suara melakukan *crossfade* `1,0` detik antar-tahap.
 
 | Tahap & Kode | Durasi (`1,0×`) | Target Shader (`uMagmaLevel` / `uHeat`) | Visualisasi Shader & Sistem VFX Prosedural Aktif | Berkas Audio SFX (`public/audio/`) |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Durasi baku pemutaran berurutan pada skala standar (`1,0×`) berjumlah **83 deti
 
 ### Tahap 1 — Kondisi Awal Gunung Berapi (`NORMAL`)
 - **Proses Geologi:** Gunung berapi memiliki struktur berlapis, rekahan internal, dan ruang penyimpanan magma di bawah permukaan yang berada pada keadaan tenang sebelum masuknya suplai lelehan baru.
-- **Perilaku Visual & Audio:** Custom shader pada `volcano-meshy-cutaway.glb` meredupkan warna magma bawaan tekstur menjadi batuan beku gelap. Di bawah alas hitam, siluet X-Ray mantel dan lempeng subduksi tampil redup tanpa gerakan. Suara latar memutar hembusan angin pegunungan lembut.
+- **Perilaku Visual & Audio:** Custom shader pada `volcano-cutaway.glb` meredupkan warna magma bawaan tekstur menjadi batuan beku gelap. Di bawah alas hitam, siluet X-Ray mantel dan lempeng subduksi tampil redup tanpa gerakan. Suara latar memutar hembusan angin pegunungan lembut.
 
 ### Tahap 2 — Proses Pembentukan Magma (`PEMBENTUKAN_MAGMA`)
 - **Proses Geologi:** Penunjaman lempeng samudra ke bawah kerak memicu gesekan serta pelepasan fluida volatil yang menurunkan titik lebur batuan baji mantel, menghasilkan peleburan sebagian (*partial melting*).
@@ -77,11 +77,14 @@ Durasi baku pemutaran berurutan pada skala standar (`1,0×`) berjumlah **83 deti
 ## 5. Spesifikasi Interaksi dan Sinkronisasi Kontrol
 - **Mulai Manual Wajib:** Baik saat membuka Pratinjau 3D maupun saat kartu target baru terdeteksi oleh kamera MindAR, simulasi tetap berada pada kondisi siap (`idle` di Tahap 1) hingga pengguna menekan **Mulai Simulasi** atau memilih tahap.
 - **Kontrol Pemutaran Lengkap:**
-  - **Mulai Simulasi:** Menjalankan progres otomatis berurutan dari tahap aktif hingga Tahap 7 (`complete`) sekaligus membuka kunci dan memutar audio.
-  - **Jeda & Lanjutkan:** Membekukan waktu tahapan, menghentikan laju partikel/getaran, dan meredupkan audio dalam `0,15` detik; **Lanjutkan** meneruskan simulasi tepat dari titik jeda.
-  - **Navigasi Tahap Langsung (`1–7`, Sebelumnya, Berikutnya):** Memungkinkan eksplorasi tahap tertentu secara langsung dengan transisi *lerp* visual dan *crossfade* audio `1,0` detik.
-  - **Ulangi Simulasi:** Mengembalikan seluruh bobot shader (`uMagmaLevel = 0`, `uHeat = 0`, `uBlowout = 0`), posisi getaran, progres lava, serta pemicu pecahan batu kembali bersih ke Tahap 1.
-  - **Pengatur Skala Durasi:** Mempercepat atau memperlambat durasi tiap tahap (`0,5×` hingga `2,0×`) secara proporsional tanpa merusak persentase progres berjalan.
+  - **Mulai Simulasi:** Pada Pratinjau 3D maupun Kamera WebAR, satu aksi ini memulai timeline, narasi, dan efek suara tahap aktif. Membuka halaman, mengaktifkan kamera, atau mendeteksi marker tidak memutar audio.
+  - **Jeda & Lanjutkan:** Membekukan waktu tahapan dan gerak simulasi serta menjeda narasi dan efek suara. Lanjutkan meneruskan timeline dan audio dari posisi terakhir; kehilangan marker otomatis menjeda simulasi WebAR dan pengguna melanjutkannya secara manual setelah marker terdeteksi kembali.
+  - **Navigasi Tahap Langsung (`1–7`, Sebelumnya, Berikutnya):** Narasi dan efek suara mengikuti tahap terpilih tanpa pemicu ganda; navigasi yang menjeda simulasi tetap diam sampai pengguna melanjutkan.
+  - **Putar Ulang Narasi:** Mengulang audio tahap aktif saja; tidak mengubah waktu, status, atau progres simulasi.
+  - **Toggle narator dan mute:** Menonaktifkan narator tidak menghentikan timeline; mute hanya membisukan narator. Kegagalan pemuatan/pemutaran MP3 tidak menghentikan progres simulasi.
+  - **Ulangi Simulasi:** Menghentikan audio dan mengembalikan seluruh bobot shader (`uMagmaLevel = 0`, `uHeat = 0`, `uBlowout = 0`), posisi getaran, progres lava, serta pemicu pecahan batu kembali bersih ke Tahap 1.
+  - **Audio ducking:** Efek suara direndahkan menjadi `20%` selama narasi terdengar dan volumenya dipulihkan bertahap setelah narasi selesai.
+  - **Pengatur Skala Durasi:** Mempercepat atau memperlambat durasi tiap tahap (`0,5×` hingga `2,0×`) secara proporsional tanpa merusak persentase progres berjalan. Pada kedua mode, laju narasi disesuaikan berlawanan dengan skala durasi agar suara tetap selesai sebelum jeda visual `2,5` detik; aset MP3 sumber tidak diubah.
 
 ## 6. Ketentuan Ilmiah pada Teks Antarmuka
 - Gunakan keterangan yang menegaskan bahwa urutan 7 tahap merupakan model pembelajaran kausal, **bukan alat prediksi waktu letusan** dan bukan pola tunggal bagi semua gunung berapi.

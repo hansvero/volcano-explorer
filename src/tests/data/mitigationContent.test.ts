@@ -3,7 +3,7 @@ import {
   EARLY_WARNING_SIGNS,
   MITIGATION_PHASES,
   MITIGATION_STATUSES,
-} from './mitigationContent'
+} from '../../data/mitigationContent'
 
 describe('mitigation content', () => {
   it('defines all four official status levels in order', () => {

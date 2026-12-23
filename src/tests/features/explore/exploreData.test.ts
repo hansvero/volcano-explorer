@@ -1,11 +1,11 @@
 import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { EXPLORE_COMPONENTS } from '../../data/exploreComponents'
+import { EXPLORE_COMPONENTS } from '../../../data/exploreComponents'
 import {
   calculateFloatingCalloutLayout,
   isFocusComplete,
   lerpFocus,
-} from './exploreFocus'
+} from '../../../features/explore/exploreFocus'
 
 describe('exploration component data', () => {
   it('defines six ordered geology components with unique IDs', () => {
@@ -13,7 +13,24 @@ describe('exploration component data', () => {
     expect(EXPLORE_COMPONENTS.map((item) => item.number)).toEqual([
       1, 2, 3, 4, 5, 6,
     ])
+    expect(EXPLORE_COMPONENTS.map((item) => item.geologicalTerm)).toEqual([
+      'Crater',
+      'Main Conduit',
+      'Dike & Sill',
+      'Strata Layers',
+      'Magma Chamber',
+      'Subduction Zone & Mantle',
+    ])
     expect(new Set(EXPLORE_COMPONENTS.map((item) => item.id)).size).toBe(6)
+    for (const component of EXPLORE_COMPONENTS) {
+      expect(component.description).not.toBe('')
+      expect(component.references.length).toBeGreaterThan(0)
+      for (const reference of component.references) {
+        expect(reference.institution).not.toBe('')
+        expect(reference.title).not.toBe('')
+        expect(reference.url).toMatch(/^https:\/\//)
+      }
+    }
   })
 
   it('lerps focus toward a target and detects completion', () => {

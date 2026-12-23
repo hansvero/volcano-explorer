@@ -1,7 +1,7 @@
 # Audit Sumber Aset dan Lisensi
 
 **Proyek:** Volcano Explorer
-**Tanggal audit:** 17 Desember 2026
+**Tanggal audit:** 23 Desember 2026
 **Cakupan:** Aset yang tercatat aktif untuk route `/`, `/explore`, `/ar`, dan `/mitigation`, termasuk sumber, status lisensi, modifikasi, dan penggunaan.
 
 Audit ini memeriksa berkas aset, metadata GLB, kode pembentuk/pemakai aset, dokumentasi sumber, dan halaman Wikimedia Commons yang tertaut. Status lisensi di bawah ini bukan pendapat hukum. "Halaman sumber menyatakan" berarti klaim lisensi tercantum pada halaman sumber; "belum terverifikasi" berarti bukti yang dibutuhkan belum ditemukan di proyek.
@@ -10,20 +10,20 @@ Audit ini memeriksa berkas aset, metadata GLB, kode pembentuk/pemakai aset, doku
 
 | ID dan aset | Judul asal | Kreator dan platform | URL sumber | Tanggal | Lisensi dan atribusi | Penggunaan dan pengolahan | Status verifikasi |
 |---|---|---|---|---|---|---|---|
-| A01 — [`volcano-meshy-cutaway.glb`](../public/assets/models/volcano-meshy-cutaway.glb) | “Heart of the Volcano” (judul tercatat di register) | Meshy AI; nama pembuat akun/pengguna tidak tersedia | [Meshy AI](https://www.meshy.ai/) dan [Terms of Use](https://www.meshy.ai/terms-of-use). URL halaman hasil/model tertentu belum ditemukan. | Register mencatat 14 Desember 2026; tanggal unduh tidak diketahui. | Bukti paket/akun Meshy belum tersedia. Jangan menyatakan hak komersial eksklusif atau lisensi bebas. Register menyarankan kredit Meshy AI untuk demonstrasi akademik; kredit bukan pengganti bukti hak pakai. | Digunakan di `/explore` dan `/ar`. Metadata file menyebut glTF 2.0 dan generator `pygltflib@v1.16.5`. Model memiliki satu mesh/primitive, 163.403 vertex, 858.816 indeks (286.272 segitiga), satu material, tiga tekstur tertanam 2048×2048, dan nol animation clip. Dokumentasi menyatakan file tidak diubah secara biner; aplikasi memuat GLB dengan Three.js, menormalisasi orientasi/posisi/skala, lalu menerapkan shader pada runtime. | Sumber Meshy tercatat, tetapi bukti lisensi model **belum terverifikasi**. Metadata generator menunjukkan file diproses/ditulis dengan pygltflib; pelaku dan tahapan ekspor tidak diketahui. |
-| A01-T1 — tekstur warna dasar | Tidak memiliki judul/nama file terpisah di GLB | Tertanam di A01; sumber tercatat mengikuti Meshy AI | Tidak ada URL tekstur terpisah; lihat [model A01](../public/assets/models/volcano-meshy-cutaway.glb). | Mengikuti tanggal A01; tanggal tersendiri tidak diketahui. | Mengikuti lisensi A01; **belum terverifikasi**. | Gambar JPEG 2048×2048 yang dirujuk sebagai `baseColorTexture`; digunakan bersama model di `/explore` dan `/ar`. | Tertanam dan teridentifikasi dari metadata GLB; sumber terpisah tidak ditemukan. |
-| A01-T2 — tekstur metallic-roughness | Tidak memiliki judul/nama file terpisah di GLB | Tertanam di A01; sumber tercatat mengikuti Meshy AI | Tidak ada URL terpisah; lihat [model A01](../public/assets/models/volcano-meshy-cutaway.glb). | Tidak diketahui terpisah dari A01. | Mengikuti lisensi A01; **belum terverifikasi**. | Gambar PNG 2048×2048 yang dirujuk sebagai `metallicRoughnessTexture`; digunakan bersama model di `/explore` dan `/ar`. | Tertanam dan teridentifikasi dari metadata GLB; sumber terpisah tidak ditemukan. |
-| A01-T3 — normal map | Tidak memiliki judul/nama file terpisah di GLB | Tertanam di A01; sumber tercatat mengikuti Meshy AI | Tidak ada URL terpisah; lihat [model A01](../public/assets/models/volcano-meshy-cutaway.glb). | Tidak diketahui terpisah dari A01. | Mengikuti lisensi A01; **belum terverifikasi**. | Gambar PNG 2048×2048 yang dirujuk sebagai `normalTexture`; digunakan bersama model di `/explore` dan `/ar`. | Tertanam dan teridentifikasi dari metadata GLB; sumber terpisah tidak ditemukan. |
-| A02 — [`volcano-target.svg`](../public/assets/markers/volcano-target.svg) | Kartu target AR “FIELD JOURNAL / Volcano Explorer” | Dicatat sebagai aset internal (*project-local*); kreator perorangan tidak disebutkan | Tidak ada URL eksternal. File sumber ada di repository. | Tanggal pembuatan tidak tercatat. | Pemilik dan lisensi internal belum dikonfirmasi. | Target gambar untuk `/ar`; SVG 1200×1600 dengan ilustrasi gunung, garis kontur, dan petunjuk tracking. | File tersedia; kepemilikan dan lisensi **belum terverifikasi**. |
+| A01 — [`volcano-cutaway.glb`](../public/assets/models/volcano-cutaway.glb) | Judul asal tidak dicatat | Sumber dan pembuat tidak terverifikasi | URL sumber tidak tersedia. | Tanggal pembuatan/unduh tidak terverifikasi. | Hak penggunaan dan atribusi belum terverifikasi. | Digunakan di `/explore` dan `/ar`. GLB menyatakan glTF 2.0 dan generator `pygltflib@v1.16.5`; berisi satu mesh/primitive, 163.403 vertex, 858.816 indeks (286.272 segitiga), satu material, dan tiga tekstur tertanam 2048×2048 tanpa animation clip. Transformasi dan shader runtime diterapkan oleh aplikasi. | Metadata XMP berisi label provenance yang tidak dipertahankan setelah pembersihan. File hanya mencatat generator glTF; informasi itu tidak membuktikan pembuat geometri maupun hak penggunaannya. |
+| A01-T1 — tekstur warna dasar | Tidak memiliki judul/nama file terpisah di GLB | Tertanam pada A01; sumber terpisah tidak diketahui | Tidak ada URL tekstur terpisah; lihat [model A01](../public/assets/models/volcano-cutaway.glb). | Tidak diketahui. | Mengikuti status A01; **belum terverifikasi**. | Gambar JPEG 2048×2048 yang dirujuk sebagai `baseColorTexture`; digunakan bersama model di `/explore` dan `/ar`. Metadata provenance yang tertanam dibersihkan; piksel gambar dipertahankan. | Tertanam dan teridentifikasi dari metadata GLB; sumber terpisah tidak ditemukan. |
+| A01-T2 — tekstur metallic-roughness | Tidak memiliki judul/nama file terpisah di GLB | Tertanam pada A01; sumber terpisah tidak diketahui | Tidak ada URL terpisah; lihat [model A01](../public/assets/models/volcano-cutaway.glb). | Tidak diketahui. | Mengikuti status A01; **belum terverifikasi**. | Gambar PNG 2048×2048 yang dirujuk sebagai `metallicRoughnessTexture`; digunakan bersama model di `/explore` dan `/ar`. Metadata provenance yang tertanam dibersihkan; piksel gambar dipertahankan. | Tertanam dan teridentifikasi dari metadata GLB; sumber terpisah tidak ditemukan. |
+| A01-T3 — normal map | Tidak memiliki judul/nama file terpisah di GLB | Tertanam pada A01; sumber terpisah tidak diketahui | Tidak ada URL terpisah; lihat [model A01](../public/assets/models/volcano-cutaway.glb). | Tidak diketahui. | Mengikuti status A01; **belum terverifikasi**. | Gambar PNG 2048×2048 yang dirujuk sebagai `normalTexture`; digunakan bersama model di `/explore` dan `/ar`. Metadata provenance yang tertanam dibersihkan; piksel gambar dipertahankan. | Tertanam dan teridentifikasi dari metadata GLB; sumber terpisah tidak ditemukan. |
+| A02 — [`volcano-target.svg`](../public/assets/markers/volcano-target.svg) | Kartu target AR “FIELD JOURNAL / Volcano Explorer” | Sumber dan pembuat belum terverifikasi | Tidak ada URL eksternal. File sumber ada di repository. | Tanggal pembuatan tidak tercatat. | Pemilik dan lisensi belum dikonfirmasi. | Target gambar untuk `/ar`; SVG 1200×1600 dengan ilustrasi gunung, garis kontur, dan petunjuk tracking. | File tersedia; kepemilikan dan lisensi **belum terverifikasi**. |
 | A03 — [`volcano.mind`](../public/assets/markers/volcano.mind) | Target biner hasil kompilasi MindAR | Turunan A02 menggunakan MindAR 1.2.5 | [Panduan compiler MindAR](https://hiukim.github.io/mind-ar-js-doc/tools/compile/); file hasil ada di repository. | Tanggal kompilasi tidak tercatat. | Mengikuti hak pakai A02; belum terverifikasi. Lisensi pustaka MindAR tidak menetapkan lisensi desain target. | Dipakai untuk pelacakan gambar di `/ar`; ukuran file 471.755 byte. | Dokumentasi menyatakan dikompilasi dari A02. Test mengompilasi SVG ke payload sementara dan mencoba decode; tidak membuktikan tracking kamera fisik atau kesesuaian biner `.mind` di repository. |
 
 ### Catatan proses model
 
-Sumber pembuatan yang dicatat adalah Meshy AI, tetapi tautan ke keluaran spesifik dan bukti akun/paket tidak tersedia. File GLB yang diaudit menyatakan generator `pygltflib@v1.16.5`; hal ini menunjukkan pemrosesan/penulisan metadata GLB dengan pustaka tersebut, bukan identitas orang yang melakukan ekspor. Dokumentasi proyek menyebut normalisasi sumbu Y-up, skala, dan posisi dilakukan pada runtime serta shader diterapkan tanpa modifikasi biner model. Klaim inspeksi dan pemisahan mesh di Blender belum didukung file `.blend` atau screenshot dalam folder proyek.
+Metadata XMP pada tekstur yang memuat label provenance dibersihkan tanpa mengubah piksel tekstur atau geometri model. Metadata glTF masih menyebut generator `pygltflib@v1.16.5`; informasi ini tidak menunjukkan identitas pembuat geometri atau pemegang hak. Normalisasi orientasi/skala dan shader diterapkan saat runtime. Tidak ditemukan bukti proses pemodelan, sumber asli, atau lisensi aset.
 
 ## 2. Audio
 
-Dokumentasi proyek mencatat batch pengadaan/konversi audio pada 15 Desember 2026. **Tanggal unduh masing-masing file tidak dicatat.** File runtime dilaporkan sebagai MP3 mono 44,1 kHz/96 kbps; salinan arsip tersedia di [`audio/`](./audio/) dan file runtime ada di [`public/audio/`](../public/audio/). Tanggal di tabel adalah tanggal rekaman/karya yang dicatat di halaman sumber, bukan tanggal pengunduhan proyek.
+Dokumentasi proyek mencatat batch pengadaan/konversi audio pada 15 Desember 2026. **Tanggal unduh masing-masing file tidak dicatat.** File SFX runtime dilaporkan sebagai MP3 mono 44,1 kHz/96 kbps; salinan arsip dengan hash SHA-256 yang sama telah dihapus sebagai duplikat, dan file runtime ada di [`public/audio/`](../public/audio/). Tanggal di tabel adalah tanggal rekaman/karya yang dicatat di halaman sumber, bukan tanggal pengunduhan proyek.
 
 | ID dan file runtime | Judul sumber dan kreator | Platform dan URL sumber asli | Tanggal sumber / tanggal diperoleh proyek | Lisensi dan kewajiban atribusi | Penggunaan dan status verifikasi |
 |---|---|---|---|---|---|
@@ -37,7 +37,7 @@ Dokumentasi proyek mencatat batch pengadaan/konversi audio pada 15 Desember 2026
 
 ## 3. Shader, VFX, dan tekstur prosedural
 
-Aset berikut dicatat sebagai kode orisinal project-local. Log mengaitkan overhaul shader dan VFX dengan sesi 15 Desember 2026, tetapi tanggal pembuatan per efek tidak dicatat. Tidak ada URL sumber media eksternal yang ditemukan.
+Source code untuk aset berikut berada di repository. Log mengaitkan perubahan shader dan VFX dengan sesi 15 Desember 2026, tetapi kepengarangan dan tanggal pembuatan per efek tidak tercatat. Tidak ditemukan URL sumber media eksternal.
 
 | ID dan aset | Kreator, sumber, tanggal | Lisensi dan status verifikasi | Penggunaan |
 |---|---|---|---|
@@ -50,32 +50,54 @@ Aset berikut dicatat sebagai kode orisinal project-local. Log mengaitkan overhau
 | A17 — Crater Blowout Shader | Kode GLSL proyek; log 15 Desember mencatat deformasi kawah. [volcanoShaders.ts](../src/features/ar/volcanoShaders.ts) dan [volcanoArScene.ts](../src/features/ar/volcanoArScene.ts). | Project-local; lisensi **pending**. | `/ar`; deformasi kawah pada tahap 7. |
 | A18 — Volcanic Rock Debris | Kode proyek dengan `InstancedMesh`; log 15 Desember mencatat 36 pecahan batu. [volcanoArScene.ts](../src/features/ar/volcanoArScene.ts). | Project-local; lisensi **pending**. | `/ar`; pecahan batu terlontar pada tahap erupsi. |
 
-### Tekstur yang dibuat oleh kode
+### Tekstur prosedural yang dihasilkan saat runtime
 
-[`proceduralTextures.ts`](../src/features/ar/proceduralTextures.ts) membuat glow radial, awan lembut, cincin seismik, bara, gelembung, dan gas menggunakan Canvas 2D saat runtime; tersedia fallback `DataTexture` jika canvas tidak tersedia. Tidak ada gambar sumber eksternal atau kreator eksternal yang dicatat. Ini merupakan output kode proyek, dengan lisensi project-local yang masih pending.
+[`proceduralTextures.ts`](../src/features/ar/proceduralTextures.ts) membuat glow radial, awan lembut, cincin seismik, bara, gelembung, dan gas menggunakan Canvas 2D saat runtime; tersedia fallback `DataTexture` jika canvas tidak tersedia. Tidak ada gambar sumber eksternal atau kreator eksternal yang dicatat. Hak atas implementasi kode masih belum dikonfirmasi.
 
 ## 4. UI, identitas, dan materi edukasi
 
-Register menyebut aset di tabel ini sebagai project-local/orisinal. Kreator perorangan dan lisensi publik belum ditetapkan. Tanggal adalah fase/log pengembangan jika tercatat; tanggal pembuatan setiap aset secara terpisah umumnya belum diketahui.
+Lokasi implementasi aset berikut tercatat di repository. Kreator perorangan dan lisensi publik belum ditetapkan. Tanggal adalah fase/log pengembangan jika tercatat; tanggal pembuatan setiap aset secara terpisah umumnya belum diketahui.
+
+### Referensi ilmiah A23 — Eksplorasi anatomi `/explore`
+
+Enam titik hotspot di [ExploreExperience.tsx](../src/features/explore/ExploreExperience.tsx)
+memakai koordinat pada data A23 untuk mengaitkan bagian model GLB dengan
+penjelasan. Sumber berikut mendukung isi pembelajaran dan bukan sumber
+provenance atau lisensi model:
+
+| Struktur | Rujukan yang ditampilkan |
+|---|---|
+| Kawah | NPS — *Volcanic Craters* |
+| Pipa Kepundan | NPS — *Anatomy of a Volcano* |
+| Retakan Samping (dike dan sill) | USGS — *Dike*; USGS — *Principal Types of Volcanoes*; Geology.com — *Igneous Rocks and Volcanic Landforms* (artikel oleh Terri Cook, M.S.) |
+| Lapisan Stratovolkano | USGS — *Principal Types of Volcanoes*; USGS — *Volcanoes!: Lesson 1* |
+| Dapur Magma | USGS — *Magma Chamber*; NPS — *Anatomy of a Volcano* |
+| Zona Subduksi & Mantel | USGS — *Dynamic Planet*; NPS — *Subduction Zones* |
+
+Tautan dan pemeriksaan dukungan isi dicatat dalam
+[source-links.md](./references/source-links.md). Deskripsi dapur magma
+dibatasi pada penyimpanan magma dan pergerakannya menuju permukaan/erupsi;
+pernyataan tentang sebagian batuan yang meleleh tidak ditampilkan karena
+belum didukung oleh rujukan yang dipilih.
 
 | ID dan aset | Judul, kreator, sumber, tanggal | Lisensi dan status verifikasi | Penggunaan |
 |---|---|---|---|
-| A19 — Hero landscape canvas | Ilustrasi/animasi internal Three.js; kreator individu dan URL eksternal tidak ada. [HeroVolcanoLandscapeCanvas.tsx](../src/pages/HeroVolcanoLandscapeCanvas.tsx). Pengembangan hero dicatat pada 11–13 Desember; tanggal file ini sendiri tidak diketahui. | Project-local; lisensi **pending**. | `/`; lanskap gunung, kontur, abu, dan animasi canvas. |
-| A20 — Hotspot 3D-to-2D | HTML/CSS internal; kreator individu dan URL eksternal tidak dicatat. [ExploreExperience.tsx](../src/features/explore/ExploreExperience.tsx), [exploreComponents.ts](../src/data/exploreComponents.ts). Log fitur `/explore`: 15 Desember. | Project-local; lisensi **pending**. | `/explore`; enam hotspot untuk komponen model. |
-| A21 — Floating callout dan leader line | HTML/CSS/SVG internal; sumber eksternal tidak dicatat. [ExploreExperience.tsx](../src/features/explore/ExploreExperience.tsx) dan [ExploreExperience.css](../src/features/explore/ExploreExperience.css). Log fitur `/explore`: 15 Desember. | Project-local; lisensi **pending**. | `/explore`; kartu penjelasan dan garis penunjuk komponen. |
-| A22 — Brand mark Volcano Explorer | Inline SVG internal; kreator individu dan tanggal khusus tidak diketahui. [SiteLayout.tsx](../src/components/layout/SiteLayout.tsx). | Project-local; lisensi **pending**. | Identitas/header aplikasi secara global. |
-| A23 — Data enam komponen anatomi | Naskah/data edukasi internal; sitasi eksternal per butir tidak dicantumkan. [exploreComponents.ts](../src/data/exploreComponents.ts). Log eksplorasi: 15 Desember; tanggal per butir tidak diketahui. | Project-local; lisensi **pending**. Sumber faktual per entri belum terverifikasi dengan sitasi spesifik. | `/explore`: kawah, pipa kepundan, retakan samping/dike-sill, lapisan, dapur magma, zona subduksi dan mantel. |
-| A24 — Data simulasi tujuh tahap | Naskah/data edukasi internal; kreator individu tidak disebutkan. [geologicalSimulation.ts](../src/features/ar/geologicalSimulation.ts). Pengembangan tahap dicatat mulai 14 Desember; tanggal teks per tahap tidak tersedia. | Project-local; lisensi **pending**. Dokumentasi menyatakan simulasi bersifat ilustratif, bukan prediksi erupsi. | `/ar`: teks naratif, label, kontrol, dan deskripsi visual tujuh tahap. |
-| A25 — Data mitigasi | Naskah internal yang merujuk [MAGMA Indonesia/PVMBG](https://magma.esdm.go.id) dan [BNPB](https://bnpb.go.id). [mitigationContent.ts](../src/data/mitigationContent.ts). Fitur mitigasi dicatat 15 Desember. | Project-local; lisensi **pending**. Sumber lembaga tersedia, tetapi publikasi spesifik untuk setiap pernyataan tidak ditemukan. | `/mitigation`: empat tingkat status, tiga fase keselamatan, enam tanda dini, dan lima bahaya. |
-| A26 — Ikon SVG mitigasi | SVG inline di kode proyek; tidak ada sumber gambar eksternal. [MitigationExperience.tsx](../src/features/mitigation/MitigationExperience.tsx). Terkait fase pengembangan mitigasi 15 Desember; tanggal per ikon tidak diketahui. | Project-local; lisensi **pending**. | `/mitigation`; ikon tanda dini dan bahaya. |
-| A27 — Teks kredit footer dan rujukan | Teks internal proyek. Footer mencantumkan kredit audio dan tautan PVMBG/BNPB. [SiteLayout.tsx](../src/components/layout/SiteLayout.tsx). Tanggal individual tidak tercatat; penambahan atribusi audio masuk log 15 Desember. | Project-local; lisensi **pending**. Atribusi A09 wajib tetap sesuai CC BY-SA 4.0. | Footer seluruh halaman. |
+| A19 — Hero landscape canvas | Implementasi Three.js di [HeroVolcanoLandscapeCanvas.tsx](../src/pages/HeroVolcanoLandscapeCanvas.tsx); kreator individu dan URL eksternal tidak tercatat. Pengembangan hero dicatat pada 11–13 Desember. | Project-local; hak dan lisensi **pending**. | `/`; lanskap gunung, kontur, abu, dan animasi canvas. |
+| A20 — Hotspot 3D-to-2D | Implementasi HTML/CSS di [ExploreExperience.tsx](../src/features/explore/ExploreExperience.tsx) dan data [exploreComponents.ts](../src/data/exploreComponents.ts); kreator tidak tercatat. | Project-local; hak dan lisensi **pending**. | `/explore`; enam hotspot untuk komponen model. |
+| A21 — Floating callout dan leader line | Implementasi HTML/CSS/SVG di [ExploreExperience.tsx](../src/features/explore/ExploreExperience.tsx) dan [ExploreExperience.css](../src/features/explore/ExploreExperience.css); sumber eksternal tidak tercatat. | Project-local; hak dan lisensi **pending**. | `/explore`; kartu penjelasan dan garis penunjuk komponen. |
+| A22 — Brand mark Volcano Explorer | Inline SVG pada [SiteLayout.tsx](../src/components/layout/SiteLayout.tsx); kreator individu dan tanggal khusus tidak diketahui. | Project-local; hak dan lisensi **pending**. | Identitas/header aplikasi secara global. |
+| A23 — Data enam komponen anatomi | Data pada [exploreComponents.ts](../src/data/exploreComponents.ts); kreator tidak tercatat. Tiap struktur memiliki rujukan ilmiah tersendiri. | Hak data **pending**. Tautan rujukan konten dicatat terpisah dari provenance aset 3D. | `/explore`: enam hotspot A01 terhubung ke callout dan panel detail. |
+| A24 — Data simulasi tujuh tahap | Data pada [geologicalSimulation.ts](../src/features/ar/geologicalSimulation.ts); kreator individu dan tanggal teks per tahap tidak tersedia. | Hak dan lisensi **pending**. Simulasi dinyatakan sebagai ilustrasi, bukan prediksi erupsi. | `/ar`: teks naratif, label, kontrol, dan deskripsi visual tujuh tahap. |
+| A25 — Data mitigasi | Data pada [mitigationContent.ts](../src/data/mitigationContent.ts), dengan rujukan [MAGMA Indonesia/PVMBG](https://magma.esdm.go.id) dan [BNPB](https://bnpb.go.id). Kreator tidak tercatat. | Hak dan lisensi **pending**; publikasi spesifik untuk setiap pernyataan belum ditemukan. | `/mitigation`: empat tingkat status, tiga fase keselamatan, enam tanda dini, dan lima bahaya. |
+| A26 — Ikon SVG mitigasi | SVG inline pada [MitigationExperience.tsx](../src/features/mitigation/MitigationExperience.tsx); sumber eksternal tidak tercatat. | Hak dan lisensi **pending**. | `/mitigation`; ikon tanda dini dan bahaya. |
+| A27 — Teks kredit footer dan rujukan | Teks pada [SiteLayout.tsx](../src/components/layout/SiteLayout.tsx); kreator tidak tercatat. Atribusi audio ditambahkan pada log 15 Desember. | Hak dan lisensi **pending**. Atribusi A09 wajib tetap sesuai CC BY-SA 4.0. | Footer seluruh halaman. |
 
 ## 5. Pustaka terkait dan kesimpulan provenance
 
 - Dokumentasi proyek mencatat [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) dan [MindAR](https://github.com/hiukim/mind-ar-js/blob/master/LICENSE) berlisensi MIT. Keduanya adalah pustaka perangkat lunak, bukan lisensi otomatis untuk model/marker yang digunakan aplikasi.
-- Aset eksternal yang tercatat adalah model Meshy AI dan tujuh audio Wikimedia Commons. Model belum memiliki bukti akun/paket; status lisensinya belum terverifikasi.
-- Aset buatan proyek mencakup marker SVG, shader/VFX, tekstur prosedural, UI, ikon, dan materi edukasi. Tidak ada file `LICENSE` root yang ditemukan; hak dan lisensi publiknya belum ditetapkan.
+- Aset eksternal yang tercatat mencakup model GLB dan audio Wikimedia Commons. Sumber, pembuat, dan lisensi model belum terverifikasi.
+- Source code dan data pada repository mencakup marker SVG, shader/VFX, tekstur prosedural, UI, ikon, dan materi edukasi. Kepengarangan dan lisensi publik belum ditetapkan; tidak ditemukan file `LICENSE` root.
 - Aset turunan/modifikasi mencakup target `.mind` yang dicatat dikompilasi dari SVG, tekstur yang tertanam pada GLB, shader/transformasi runtime pada model, serta audio A09 yang dipotong dan dikonversi.
-- Tidak ditemukan `.blend`, screenshot proses Blender, URL spesifik keluaran Meshy, tanggal unduh per audio, atau sitasi sumber khusus untuk setiap butir materi edukasi.
+- Tidak ditemukan berkas proyek pemodelan, bukti provenance model, tanggal unduh per audio, atau sitasi sumber khusus untuk setiap butir materi edukasi.
 
 Dokumen sumber terkait: [ASSET-REGISTER.md](./ASSET-REGISTER.md), [LICENSE-SUMMARY.md](./LICENSE-SUMMARY.md), [source-links.md](./references/source-links.md), dan [log perkembangan](../docs/10-DEVELOPMENT-LOG.md).

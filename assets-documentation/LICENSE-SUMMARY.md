@@ -7,8 +7,8 @@ project-local tetap menunggu deklarasi lisensi repository dari tim.
 
 | ID | Aset | Status lisensi | Atribusi / batas |
 |---|---|---|---|
-| A01 | Penampang gunung berapi utama | Meshy AI — **UNVERIFIED** | Jangan klaim hak komersial eksklusif sebelum bukti paket akun tersedia; kredit Meshy AI untuk demonstrasi akademik |
-| A02 | Target SVG internal | PROJECT-LOCAL — **UNVERIFIED** | Konfirmasikan pemilik dan lisensi internal sebelum distribusi |
+| A01 | Penampang gunung berapi utama | **UNVERIFIED** | Sumber, pembuat, dan hak penggunaan tidak terverifikasi; jangan membuat klaim atribusi atau lisensi |
+| A02 | Target SVG | PROJECT-LOCAL — **UNVERIFIED** | Pemilik dan lisensi belum terkonfirmasi; verifikasi sebelum distribusi |
 | A03 | Target MindAR `.mind` | Turunan A02 — **UNVERIFIED** | Mengikuti status hak A02 |
 
 ## Audio SFX
@@ -32,31 +32,19 @@ project-local tetap menunggu deklarasi lisensi repository dari tim.
 
 ## Procedural & project-local
 
-A11–A27 dibuat oleh source code proyek atau komponen UI/data internal.
-Repository belum memuat root `LICENSE`; karena itu status lisensi publik
+A11–A27 berada pada source code atau data yang disimpan di repository.
+Kepengarangan dan hak publikasinya belum dikonfirmasi. Repository belum
+memuat root `LICENSE`; karena itu status lisensi publik
 untuk kode dan aset project-local adalah **PENDING — ownership/license
 confirmation required**. Tidak ada aset media pihak ketiga yang diunduh untuk
 aset tersebut.
 
 | ID | Aset | Status lisensi | Atribusi / batas |
 |---|---|---|---|
-| A11 | Magma shader & subduksi | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A12 | Kubah lava & uap panas | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A13 | Initial Eruption Blast | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A14 | Volcanic Bombs | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A15 | Progressive Lava Flow | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A16 | Pyroclastic Surge | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A17 | Crater Blowout Shader | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A18 | Volcanic Rock Debris | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A19 | Hero landscape canvas | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A20 | Hotspot 3D-to-2D | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A21 | Floating callout & leader line | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A22 | Brand mark | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A23 | Data 6 komponen anatomi | PROJECT-LOCAL — license pending | Original project educational data |
-| A24 | Data 7 tahap geologi | PROJECT-LOCAL — license pending | Original project educational data |
-| A25 | Data mitigasi | PROJECT-LOCAL — license pending | Original project educational data; PVMBG/BNPB are references |
-| A26 | Ikon SVG mitigasi | PROJECT-LOCAL — license pending | Original project code; no third-party media |
-| A27 | Teks kredit footer & rujukan | PROJECT-LOCAL — license pending | Original project copy; official references retained |
+| A11–A18 | Shader dan VFX | PROJECT-LOCAL — license pending | Kode berada di repository; kepengarangan belum diverifikasi |
+| A19–A22 | UI, ilustrasi, dan marka | PROJECT-LOCAL — license pending | Kode/komponen berada di repository; kepengarangan belum diverifikasi |
+| A23–A25 | Data edukasi | PROJECT-LOCAL — license pending | Isi dan hak publikasi belum dikonfirmasi; referensi ilmiah dicatat terpisah |
+| A26–A27 | Ikon dan teks footer | PROJECT-LOCAL — license pending | Kode/teks berada di repository; kepengarangan belum diverifikasi |
 
 ## Footer
 
@@ -68,8 +56,8 @@ Teks Footer mengikuti ringkasan ini:
 
 ## Batas penggunaan
 
-- A01 tidak boleh dinyatakan berlisensi CC0/CC-BY sampai bukti paket akun
-  Meshy tersedia.
+- A01 tidak boleh dinyatakan berlisensi CC0/CC-BY sebelum ada bukti sumber
+  dan hak penggunaan yang dapat diverifikasi.
 - A02/A03 tidak boleh didistribusikan terpisah sebelum pemilik internal
   dikonfirmasi.
 - A09 harus tetap berlisensi CC BY-SA 4.0 dan mencantumkan perubahan.

@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ACESFilmicToneMapping,
-  Color,
   DirectionalLight,
   HemisphereLight,
   PerspectiveCamera,
   Scene,
-  SRGBColorSpace,
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -15,17 +12,36 @@ import type {
   ArAnchor,
   MindARThreeInstance,
 } from 'mind-ar/dist/mindar-image-three.prod.js'
+import { getExploreComponent } from '../../data/exploreComponents'
 import {
   GEOLOGICAL_STAGES,
+  GEOLOGICAL_STAGE_ORDER,
   GeologicalSimulationController,
   type GeologicalSimulationSnapshot,
   type GeologicalStageId,
   getStageDefinition,
+  getStageSourceReferences,
   type SimulationPlaybackState,
 } from './geologicalSimulation'
-import { VolcanoAudioManager } from './VolcanoAudioManager'
+import {
+  VolcanoAudioManager,
+  type VolcanoAudioStatus,
+} from './VolcanoAudioManager'
+import {
+  PreviewNarrationManager,
+  type NarrationStatus,
+} from './PreviewNarrationManager'
+import {
+  PREVIEW_CAMERA_PRESETS,
+  PreviewCinematicCamera,
+  type PreviewCameraPreset,
+} from './previewCinematicCamera'
 import { VolcanoArScene } from './volcanoArScene'
 import { createCardMount } from './arPlacement'
+import {
+  configureVolcanoPreviewLighting,
+  configureVolcanoRenderer,
+} from './volcanoRendering'
 import './ArExperience.css'
 
 type ArStatus =
@@ -43,30 +59,48 @@ type ArStatus =
 
 type ExperienceDisplayMode = 'ar' | 'preview3d'
 
-type PreviewCameraPreset = 'overall' | 'subduction' | 'chamber' | 'eruption'
+function getNarrationStatusLabel(status: NarrationStatus): string {
+  switch (status) {
+    case 'playing':
+      return 'Sedang menjelaskan'
+    case 'paused':
+      return 'Dijeda'
+    case 'ended':
+      return 'Selesai'
+    case 'blocked':
+      return 'Audio diblokir browser'
+    case 'unavailable':
+      return 'Audio tidak tersedia'
+    default:
+      return 'Menunggu'
+  }
+}
 
 const statusDetails: Record<ArStatus, { label: string; tone: string }> = {
   idle: { label: 'Kamera belum dimulai', tone: 'neutral' },
-  'loading-model': { label: 'Memuat model GLB Meshy AI…', tone: 'loading' },
+  'loading-model': { label: 'Menyiapkan model 3D…', tone: 'loading' },
   requesting: { label: 'Meminta izin kamera…', tone: 'loading' },
-  'camera-active': { label: 'Kamera aktif', tone: 'live' },
-  searching: { label: 'Mencari kartu target…', tone: 'live' },
+  'camera-active': { label: 'Arahkan kamera ke kartu target', tone: 'live' },
+  searching: { label: 'Arahkan kamera ke kartu target', tone: 'live' },
   detected: { label: 'Target terdeteksi — siap disimulasikan', tone: 'found' },
-  'not-found': { label: 'Target tidak ditemukan', tone: 'warning' },
+  'not-found': {
+    label: 'Arahkan kamera ke kartu target',
+    tone: 'warning',
+  },
   denied: { label: 'Izin kamera ditolak', tone: 'warning' },
   'model-error': { label: 'Model GLB gagal dimuat', tone: 'error' },
   unsupported: { label: 'Perangkat atau browser tidak didukung', tone: 'warning' },
   error: { label: 'WebAR tidak dapat dimulai', tone: 'error' },
 }
 
-const modelPath = '/assets/models/volcano-meshy-cutaway.glb'
+const modelPath = '/assets/models/volcano-cutaway.glb'
 const targetPath = '/assets/markers/volcano.mind'
 
 const playbackStatusLabels: Record<SimulationPlaybackState, string> = {
   idle: 'Siap dimulai (manual)',
   running: 'Simulasi berjalan',
   paused: 'Simulasi dijeda',
-  complete: ' Seluruh tahapan selesai',
+  complete: 'Seluruh tahapan selesai',
 }
 
 const DURATION_PRESETS: ReadonlyArray<{ label: string; value: number }> = [
@@ -75,43 +109,10 @@ const DURATION_PRESETS: ReadonlyArray<{ label: string; value: number }> = [
   { label: 'Detail (1,5×)', value: 1.5 },
 ]
 
-const PREVIEW_CAMERA_PRESETS: Record<
-  PreviewCameraPreset,
-  { label: string; position: [number, number, number]; target: [number, number, number] }
-> = {
-  overall: {
-    label: 'Keseluruhan',
-    position: [-0.36, 0.42, 1.18],
-    target: [0, 0.22, 0],
-  },
-  subduction: {
-    label: 'Subduksi & Mantel',
-    position: [-0.32, 0.14, 1.24],
-    target: [0, 0.04, 0.02],
-  },
-  chamber: {
-    label: 'Dapur Magma & Gas',
-    position: [-0.08, 0.26, 0.78],
-    target: [-0.01, 0.18, 0.12],
-  },
-  eruption: {
-    label: 'Kawah & Erupsi',
-    position: [-0.42, 0.62, 1.42],
-    target: [0, 0.46, 0],
-  },
-}
-
 function getErrorName(error: unknown) {
   if (error instanceof DOMException) return error.name
   if (error instanceof Error) return error.name
   return ''
-}
-
-function configureRendererColorAndTone(renderer: WebGLRenderer) {
-  renderer.outputColorSpace = SRGBColorSpace
-  renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.14
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
 }
 
 function stopRuntime(runtime: MindARThreeInstance, cameraStarted: boolean) {
@@ -169,13 +170,38 @@ export function ArExperience() {
   const arSceneRef = useRef<VolcanoArScene | null>(null)
   const previewCameraRef = useRef<PerspectiveCamera | null>(null)
   const previewControlsRef = useRef<OrbitControls | null>(null)
+  const previewCinematicCameraRef = useRef<PreviewCinematicCamera | null>(null)
   const cameraStartedRef = useRef(false)
   const attemptRef = useRef(0)
   const noTargetTimerRef = useRef<number | null>(null)
   const lastUiSyncRef = useRef(0)
+  const [narrationEnabled, setNarrationEnabled] = useState(true)
+  const [narrationMuted, setNarrationMuted] = useState(false)
+  const narrationEnabledRef = useRef(narrationEnabled)
+  narrationEnabledRef.current = narrationEnabled
+  const narrationMutedRef = useRef(narrationMuted)
+  narrationMutedRef.current = narrationMuted
+  const [narrationStatus, setNarrationStatus] =
+    useState<NarrationStatus>('idle')
+  const [soundEffectStatus, setSoundEffectStatus] =
+    useState<VolcanoAudioStatus>('idle')
+  const [narrationAssetsReady, setNarrationAssetsReady] = useState(false)
   const audioManagerRef = useRef<VolcanoAudioManager | null>(null)
+  const narrationStageRef = useRef<GeologicalStageId | null>(null)
+  const [completedStages] = useState(() => new Set<GeologicalStageId>())
   if (!audioManagerRef.current) {
-    audioManagerRef.current = new VolcanoAudioManager()
+    audioManagerRef.current = new VolcanoAudioManager(setSoundEffectStatus)
+  }
+  const narrationManagerRef = useRef<PreviewNarrationManager | null>(null)
+  if (!narrationManagerRef.current) {
+    narrationManagerRef.current = new PreviewNarrationManager(
+      (status) => {
+        setNarrationStatus(status)
+        audioManagerRef.current?.setNarrationActive(
+          status === 'playing' && !narrationMutedRef.current,
+        )
+      },
+    )
   }
 
   const [displayMode, setDisplayMode] = useState<ExperienceDisplayMode>('ar')
@@ -184,13 +210,37 @@ export function ArExperience() {
   const [previewReady, setPreviewReady] = useState(false)
   const [cameraPreset, setCameraPreset] = useState<PreviewCameraPreset>('overall')
   const [audioMuted, setAudioMuted] = useState(false)
-  const [showArInfo, setShowArInfo] = useState(true)
   const [snapshot, setSnapshot] = useState<GeologicalSimulationSnapshot>(() =>
     new GeologicalSimulationController().getSnapshot(),
   )
+  const snapshotRef = useRef(snapshot)
+  snapshotRef.current = snapshot
 
   function syncSnapshot(next: GeologicalSimulationSnapshot) {
     setSnapshot(next)
+  }
+
+  async function prepareNarrationStageDurations(
+    scene: VolcanoArScene,
+    isActive: () => boolean,
+  ): Promise<{ active: boolean; available: boolean }> {
+    const manager = narrationManagerRef.current
+    if (!manager) return { active: isActive(), available: false }
+
+    manager.setPlaybackRate(1 / snapshotRef.current.durationMultiplier)
+    scene.clearNarrationStageDurations()
+    let available = true
+    for (let index = 0; index < GEOLOGICAL_STAGE_ORDER.length; index += 1) {
+      const stage = GEOLOGICAL_STAGE_ORDER[index]
+      const duration = await manager.prepareStage(stage)
+      if (!isActive()) return { active: false, available: false }
+      if (duration === null) {
+        available = false
+        continue
+      }
+      scene.setNarrationStageDuration(index, duration)
+    }
+    return { active: true, available }
   }
 
   function clearNoTargetTimer() {
@@ -221,10 +271,17 @@ export function ArExperience() {
     attemptRef.current += 1
     clearNoTargetTimer()
     const simulation = arSceneRef.current
+    const wasRunning = simulation?.simulationState === 'running'
     if (simulation) {
       syncSnapshot(simulation.pause())
     }
-    audioManagerRef.current?.pause()
+    if (wasRunning || simulation?.simulationState === 'paused') {
+      audioManagerRef.current?.pause()
+      narrationManagerRef.current?.pause()
+    } else {
+      audioManagerRef.current?.stop()
+      narrationManagerRef.current?.stop()
+    }
     const runtime = runtimeRef.current
     if (runtime) {
       stopRuntime(runtime, cameraStartedRef.current)
@@ -257,6 +314,7 @@ export function ArExperience() {
       arSceneRef.current?.dispose()
       arSceneRef.current = null
       audioManagerRef.current?.dispose()
+      narrationManagerRef.current?.dispose()
       runtimeRef.current = null
       cameraStartedRef.current = false
     },
@@ -264,12 +322,32 @@ export function ArExperience() {
   )
 
   useEffect(() => {
+    const audioManager = audioManagerRef.current
+    if (!audioManager) return
+
     if (snapshot.playbackState === 'running') {
-      void audioManagerRef.current?.playStage(snapshot.stage)
-    } else if (snapshot.playbackState === 'complete') {
-      audioManagerRef.current?.complete()
+      void audioManager.playStage(snapshot.stage)
+    } else if (
+      snapshot.playbackState === 'paused' ||
+      snapshot.playbackState === 'complete'
+    ) {
+      audioManager.pause()
+    } else {
+      audioManager.stop()
     }
-  }, [snapshot.playbackState, snapshot.stage])
+  }, [displayMode, snapshot.playbackState, snapshot.stage])
+
+  useEffect(() => {
+    const manager = narrationManagerRef.current
+    if (!manager) return
+
+    if (!narrationEnabled) {
+      manager.setEnabled(false)
+      return
+    }
+
+    manager.setEnabled(true)
+  }, [narrationEnabled])
 
   // Non-AR 3D Interactive Preview lifecycle when displayMode === 'preview3d'
   useEffect(() => {
@@ -301,6 +379,7 @@ export function ArExperience() {
     let active = true
     let renderer: WebGLRenderer | null = null
     let controls: OrbitControls | null = null
+    let disposePointerHold: (() => void) | null = null
     let resizeObserver: ResizeObserver | null = null
     const currentAttempt = attemptRef.current + 1
     attemptRef.current = currentAttempt
@@ -312,36 +391,106 @@ export function ArExperience() {
         if (!active || !arScene || !previewCanvasRef.current) return
 
         const previewScene = new Scene()
-        previewScene.background = new Color('#131211')
-
-        const hemi = new HemisphereLight(0xffeedb, 0x362c25, 2.15)
-        const keyLight = new DirectionalLight(0xfff1dc, 3.1)
-        keyLight.position.set(1.6, 2.8, 3.2)
-        const rimLight = new DirectionalLight(0x88a4c8, 1.05)
-        rimLight.position.set(-2.4, 1.4, -2.2)
-        previewScene.add(hemi, keyLight, rimLight)
+        configureVolcanoPreviewLighting(previewScene)
 
         const simulationRoot = arScene.getSimulationRoot()
         simulationRoot.removeFromParent()
         previewScene.add(simulationRoot)
 
         const camera = new PerspectiveCamera(38, 1, 0.02, 40)
+        camera.zoom = 1.08
+        camera.updateProjectionMatrix()
         const preset = PREVIEW_CAMERA_PRESETS[cameraPreset]
         camera.position.set(...preset.position)
 
         renderer = new WebGLRenderer({ canvas, antialias: true })
-        configureRendererColorAndTone(renderer)
+        configureVolcanoRenderer(renderer)
 
-        controls = new OrbitControls(camera, canvas)
-        controls.enableDamping = true
-        controls.dampingFactor = 0.08
-        controls.minDistance = 0.32
-        controls.maxDistance = 4.2
-        controls.target.set(...preset.target)
-        controls.update()
+        const orbitControls = new OrbitControls(camera, canvas)
+        controls = orbitControls
+        orbitControls.enableDamping = true
+        orbitControls.dampingFactor = 0.08
+        orbitControls.minDistance = 0.32
+        orbitControls.maxDistance = 4.2
+        orbitControls.target.set(...preset.target)
+        orbitControls.update()
+
+        const cinematicCamera = new PreviewCinematicCamera((componentId) =>
+          arScene.getExplorationHotspotWorldPosition(
+            getExploreComponent(componentId).position,
+          ),
+        )
+        previewCinematicCameraRef.current = cinematicCamera
+
+        let heldPointerId: number | null = null
+        const releaseHold = (
+          pointerId: number,
+          releaseCapture: boolean,
+        ) => {
+          if (heldPointerId !== pointerId) return
+          heldPointerId = null
+          cinematicCamera.setHeld(false, camera.position, orbitControls.target)
+          if (releaseCapture && canvas.hasPointerCapture(pointerId)) {
+            canvas.releasePointerCapture(pointerId)
+          }
+        }
+        const handlePointerDown = (event: PointerEvent) => {
+          if (
+            event.target !== canvas ||
+            event.button !== 0 ||
+            !event.isPrimary
+          ) {
+            return
+          }
+          heldPointerId = event.pointerId
+          cinematicCamera.setHeld(true, camera.position, orbitControls.target)
+          canvas.setPointerCapture(event.pointerId)
+        }
+        const handlePointerUp = (event: PointerEvent) =>
+          releaseHold(event.pointerId, true)
+        const handlePointerCancel = (event: PointerEvent) =>
+          releaseHold(event.pointerId, false)
+        const handleLostPointerCapture = (event: PointerEvent) =>
+          releaseHold(event.pointerId, false)
+        const handlePointerLeave = (event: PointerEvent) => {
+          if (heldPointerId !== event.pointerId) return
+          const bounds = canvas.getBoundingClientRect()
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          ) {
+            releaseHold(event.pointerId, true)
+          }
+        }
+        const handleWindowBlur = () => {
+          if (heldPointerId !== null) releaseHold(heldPointerId, true)
+        }
+        canvas.addEventListener('pointerdown', handlePointerDown)
+        canvas.addEventListener('pointerup', handlePointerUp)
+        canvas.addEventListener('pointercancel', handlePointerCancel)
+        canvas.addEventListener(
+          'lostpointercapture',
+          handleLostPointerCapture,
+        )
+        canvas.addEventListener('pointerleave', handlePointerLeave)
+        window.addEventListener('blur', handleWindowBlur)
+        disposePointerHold = () => {
+          if (heldPointerId !== null) releaseHold(heldPointerId, true)
+          canvas.removeEventListener('pointerdown', handlePointerDown)
+          canvas.removeEventListener('pointerup', handlePointerUp)
+          canvas.removeEventListener('pointercancel', handlePointerCancel)
+          canvas.removeEventListener(
+            'lostpointercapture',
+            handleLostPointerCapture,
+          )
+          canvas.removeEventListener('pointerleave', handlePointerLeave)
+          window.removeEventListener('blur', handleWindowBlur)
+        }
 
         previewCameraRef.current = camera
-        previewControlsRef.current = controls
+        previewControlsRef.current = orbitControls
 
         const handleResize = () => {
           const width = canvas.clientWidth
@@ -358,10 +507,18 @@ export function ArExperience() {
         }
         handleResize()
 
+        const narrationPreparation =
+          await prepareNarrationStageDurations(arScene, () => active)
+        if (!active || !narrationPreparation.active) return
+        if (!narrationPreparation.available) {
+          setNarrationStatus('unavailable')
+        }
+
         setStatus('idle')
         setPreviewReady(true)
 
         let prevTime: number | null = null
+        narrationStageRef.current = arScene.getSnapshot().stage
         renderer.setAnimationLoop((time) => {
           const delta =
             prevTime === null
@@ -369,6 +526,24 @@ export function ArExperience() {
               : Math.min(Math.max((time - prevTime) / 1000, 0), 0.05)
           prevTime = time
           const nextSnap = arScene.update(delta)
+          if (nextSnap.stage !== narrationStageRef.current) {
+            if (
+              narrationStageRef.current !== null &&
+              nextSnap.playbackState === 'running'
+            ) {
+              completedStages.add(narrationStageRef.current)
+            }
+            narrationStageRef.current = nextSnap.stage
+            if (
+              nextSnap.playbackState === 'running' &&
+              narrationEnabledRef.current
+            ) {
+              void narrationManagerRef.current?.playStage(nextSnap.stage)
+            }
+          }
+          if (nextSnap.playbackState === 'complete') {
+            completedStages.add(nextSnap.stage)
+          }
           if (
             time - lastUiSyncRef.current > 90 ||
             nextSnap.playbackState !== arScene.simulationState
@@ -376,7 +551,14 @@ export function ArExperience() {
             lastUiSyncRef.current = time
             syncSnapshot(nextSnap)
           }
-          controls?.update()
+          cinematicCamera.update(
+            camera.position,
+            orbitControls.target,
+            delta,
+            nextSnap,
+          )
+          orbitControls.update()
+
           renderer?.render(previewScene, camera)
         })
       } catch (error) {
@@ -392,6 +574,7 @@ export function ArExperience() {
 
     return () => {
       active = false
+      disposePointerHold?.()
       resizeObserver?.disconnect()
       controls?.dispose()
       if (renderer) {
@@ -400,6 +583,7 @@ export function ArExperience() {
       }
       previewCameraRef.current = null
       previewControlsRef.current = null
+      previewCinematicCameraRef.current = null
     }
   }, [displayMode])
 
@@ -419,6 +603,7 @@ export function ArExperience() {
     if (displayMode !== 'ar') {
       setDisplayMode('ar')
     }
+    setNarrationAssetsReady(false)
     const currentAttempt = attemptRef.current + 1
     attemptRef.current = currentAttempt
     clearNoTargetTimer()
@@ -439,6 +624,23 @@ export function ArExperience() {
 
       const arScene = await ensureArSceneLoaded(currentAttempt)
       if (!arScene || currentAttempt !== attemptRef.current) return
+      void prepareNarrationStageDurations(arScene, () =>
+        currentAttempt === attemptRef.current,
+      )
+        .then((result) => {
+          if (!result.active || currentAttempt !== attemptRef.current) return
+          setNarrationAssetsReady(true)
+          if (!result.available) setNarrationStatus('unavailable')
+        })
+        .catch((error: unknown) => {
+          if (currentAttempt !== attemptRef.current) return
+          console.warn(
+            '[ArExperience] Failed to prepare narration audio for WebAR.',
+            error,
+          )
+          setNarrationStatus('unavailable')
+          setNarrationAssetsReady(true)
+        })
 
       try {
         if (!runtimeRef.current) {
@@ -456,7 +658,7 @@ export function ArExperience() {
             uiError: 'no',
           })
           runtime.renderer.setClearColor(0x000000, 0)
-          configureRendererColorAndTone(runtime.renderer)
+          configureVolcanoRenderer(runtime.renderer)
 
           const ambientLight = new HemisphereLight(0xffeedb, 0x3c3028, 2.25)
           const keyLight = new DirectionalLight(0xfff1dc, 3.1)
@@ -474,10 +676,17 @@ export function ArExperience() {
           }
           anchor.onTargetLost = () => {
             const simulation = arSceneRef.current
+            const wasRunning = simulation?.simulationState === 'running'
             if (simulation) {
               syncSnapshot(simulation.pause())
             }
-            audioManagerRef.current?.pause()
+            if (wasRunning || simulation?.simulationState === 'paused') {
+              audioManagerRef.current?.pause()
+              narrationManagerRef.current?.pause()
+            } else {
+              audioManagerRef.current?.stop()
+              narrationManagerRef.current?.stop()
+            }
             setStatus('not-found')
           }
           runtimeRef.current = runtime
@@ -496,6 +705,7 @@ export function ArExperience() {
 
         cameraStartedRef.current = true
         let previousFrameTime: number | null = null
+        narrationStageRef.current = arScene.getSnapshot().stage
         runtime.renderer.setAnimationLoop((time) => {
           const delta =
             previousFrameTime === null
@@ -505,6 +715,26 @@ export function ArExperience() {
           const simulation = arSceneRef.current
           if (simulation) {
             const nextSnap = simulation.update(delta)
+            if (nextSnap.stage !== narrationStageRef.current) {
+              if (
+                narrationStageRef.current !== null &&
+                nextSnap.playbackState === 'running'
+              ) {
+                completedStages.add(narrationStageRef.current)
+              }
+              narrationStageRef.current = nextSnap.stage
+              if (
+                nextSnap.playbackState === 'running' &&
+                narrationEnabledRef.current
+              ) {
+                void narrationManagerRef.current?.playStage(nextSnap.stage)
+              } else if (nextSnap.playbackState !== 'running') {
+                narrationManagerRef.current?.stop()
+              }
+            }
+            if (nextSnap.playbackState === 'complete') {
+              completedStages.add(nextSnap.stage)
+            }
             if (time - lastUiSyncRef.current > 90) {
               lastUiSyncRef.current = time
               syncSnapshot(nextSnap)
@@ -569,6 +799,7 @@ export function ArExperience() {
     if (nextMode === 'preview3d') {
       stopCamera()
     } else if (arSceneRef.current) {
+      narrationManagerRef.current?.pause()
       syncSnapshot(arSceneRef.current.pause())
     }
     setDisplayMode(nextMode)
@@ -579,14 +810,21 @@ export function ArExperience() {
     void audioManagerRef.current?.unlock()
     const sim = arSceneRef.current
     if (sim) {
+      if (snapshot.playbackState === 'complete') {
+        completedStages.clear()
+      }
       const next = sim.start()
       syncSnapshot(next)
-      void audioManagerRef.current?.start(next.stage)
+      narrationStageRef.current = next.stage
+      if (narrationEnabled) {
+        void narrationManagerRef.current?.playStage(next.stage)
+      }
     }
   }
 
   function handlePauseSimulation() {
     audioManagerRef.current?.pause()
+    narrationManagerRef.current?.pause()
     const sim = arSceneRef.current
     if (sim) syncSnapshot(sim.pause())
   }
@@ -597,27 +835,33 @@ export function ArExperience() {
     if (sim) {
       const next = sim.resume()
       syncSnapshot(next)
-      audioManagerRef.current?.resume()
+      if (narrationEnabled) {
+        if (narrationStatus === 'paused') {
+          void narrationManagerRef.current?.resume()
+        } else {
+          void narrationManagerRef.current?.playStage(next.stage)
+        }
+      }
     }
   }
 
   function handlePreviousStage() {
-    void audioManagerRef.current?.unlock()
     const sim = arSceneRef.current
     if (sim) {
       const next = sim.previousStage()
       syncSnapshot(next)
-      void audioManagerRef.current?.selectStage(next.stage)
+      narrationStageRef.current = next.stage
+      narrationManagerRef.current?.stop()
     }
   }
 
   function handleNextStage() {
-    void audioManagerRef.current?.unlock()
     const sim = arSceneRef.current
     if (sim) {
       const next = sim.nextStage()
       syncSnapshot(next)
-      void audioManagerRef.current?.selectStage(next.stage)
+      narrationStageRef.current = next.stage
+      narrationManagerRef.current?.stop()
     }
   }
 
@@ -626,43 +870,71 @@ export function ArExperience() {
     if (sim) {
       const next = sim.reset()
       syncSnapshot(next)
+      narrationStageRef.current = next.stage
+      completedStages.clear()
       audioManagerRef.current?.stop()
+      narrationManagerRef.current?.stop()
+      if (displayMode === 'preview3d') {
+        const camera = previewCameraRef.current
+        const controls = previewControlsRef.current
+        if (camera && controls) {
+          previewCinematicCameraRef.current?.reset(
+            camera.position,
+            controls.target,
+          )
+          controls.update()
+        }
+        setCameraPreset('overall')
+      }
     }
   }
 
   function handleSelectStage(stageId: GeologicalStageId) {
-    void audioManagerRef.current?.unlock()
     const sim = arSceneRef.current
     if (sim) {
       const next = sim.goToStage(stageId)
       syncSnapshot(next)
-      void audioManagerRef.current?.selectStage(next.stage)
-      if (displayMode === 'preview3d') {
-        if (stageId === 'PEMBENTUKAN_MAGMA' || stageId === 'PERGERAKAN_MAGMA') {
-          applyPreviewCameraPreset('subduction')
-        } else if (
-          stageId === 'AKUMULASI_MAGMA' ||
-          stageId === 'PENINGKATAN_TEKANAN'
-        ) {
-          applyPreviewCameraPreset('chamber')
-        } else if (stageId === 'ERUPSI') {
-          applyPreviewCameraPreset('eruption')
-        } else {
-          applyPreviewCameraPreset('overall')
-        }
+      narrationStageRef.current = next.stage
+      if (next.playbackState === 'running' && narrationEnabled) {
+        void narrationManagerRef.current?.playStage(next.stage)
+      } else {
+        narrationManagerRef.current?.stop()
       }
-
     }
   }
 
   function handleToggleAudio() {
-    void audioManagerRef.current?.unlock()
     const muted = audioManagerRef.current?.toggleMute() ?? false
     setAudioMuted(muted)
   }
 
+  function handleNarrationReplay() {
+    if (!narrationEnabled || snapshot.playbackState !== 'running') return
+    void narrationManagerRef.current?.replay()
+  }
+
+  function handleNarrationToggleEnabled() {
+    const next = !narrationEnabled
+    narrationManagerRef.current?.setEnabled(next)
+    if (next && snapshot.playbackState === 'running') {
+      void narrationManagerRef.current?.playStage(snapshot.stage)
+    }
+    setNarrationEnabled(next)
+  }
+
+  function handleNarrationToggleMute() {
+    const next = !narrationMuted
+    narrationManagerRef.current?.setMuted(next)
+    narrationMutedRef.current = next
+    audioManagerRef.current?.setNarrationActive(
+      narrationStatus === 'playing' && !next && narrationEnabled,
+    )
+    setNarrationMuted(next)
+  }
+
   function handleDurationChange(multiplier: number) {
     const sim = arSceneRef.current
+    narrationManagerRef.current?.setPlaybackRate(1 / multiplier)
     if (sim) {
       syncSnapshot(sim.setDurationMultiplier(multiplier))
     } else {
@@ -683,32 +955,107 @@ export function ArExperience() {
   const isBusy = status === 'loading-model' || status === 'requesting'
   const isTargetDetected = status === 'detected'
   const canControlSimulation =
-    displayMode === 'preview3d' ? previewReady : isTargetDetected
+    displayMode === 'preview3d'
+      ? previewReady
+      : isTargetDetected && narrationAssetsReady
   const currentStatus = statusDetails[status]
+  const currentStatusLabel =
+    isTargetDetected && !narrationAssetsReady
+      ? 'Menyiapkan audio narasi…'
+      : currentStatus.label
   const activeStageDef = getStageDefinition(snapshot.stage)
+  const activeStageSources = getStageSourceReferences(snapshot.stage)
+  const narrationStatusLabel = getNarrationStatusLabel(narrationStatus)
   const stagePercent = Math.round(snapshot.stageProgress * 100)
   const overallPercent = Math.round(snapshot.overallProgress * 100)
 
+  function renderStageCard(className: string) {
+    return (
+      <article aria-live="polite" className={className}>
+        <div className="ar-stage-card__meta">
+          <span className="ar-stage-card__code">
+            STATUS: {activeStageDef.id}
+          </span>
+          <span>
+            Tahap {activeStageDef.order} dari {GEOLOGICAL_STAGES.length}
+          </span>
+        </div>
+        <h2 className="ar-stage-card__title">{activeStageDef.title}</h2>
+        <p className="ar-stage-card__cause">
+          <strong>Hubungan Sebab-Akibat:</strong> {activeStageDef.causeText}
+        </p>
+        {activeStageDef.scientificExplanation !== activeStageDef.causeText && (
+          <p className="ar-stage-card__body">
+            {activeStageDef.scientificExplanation}
+          </p>
+        )}
+        {activeStageDef.cautionNote && (
+          <p className="ar-stage-card__caution">
+            {activeStageDef.cautionNote}
+          </p>
+        )}
+        <div className="ar-stage-card__indicators">
+          <span>VISUALISASI AKTIF PADA MODEL 3D:</span>
+          <ul>
+            {activeStageDef.visualIndicators.map((indicator) => (
+              <li key={indicator}>{indicator}</li>
+            ))}
+          </ul>
+        </div>
+        {activeStageDef.reviewNote && (
+          <p className="ar-stage-card__review">
+            <strong>Catatan sumber:</strong> {activeStageDef.reviewNote}
+          </p>
+        )}
+        <div className="ar-stage-card__sources">
+          <h3>Sumber Materi</h3>
+          <ul>
+            {activeStageSources.map((source) => (
+              <li key={source.id}>
+                <strong>{source.agency}</strong>
+                <span>{source.title}</span>
+                <a
+                  href={source.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  Baca sumber asli
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    )
+  }
+
   return (
-    <section aria-labelledby="ar-title" className="ar-page">
+    <section
+      aria-labelledby="ar-title"
+      className={`ar-page${displayMode === 'preview3d' ? ' ar-page--preview3d' : ''}`}
+    >
       <div className="ar-page__intro">
         <p className="eyebrow">
           <span className="eyebrow__line" />
-          WEBAR GEOLOGI <span className="eyebrow__separator">/</span>{' '}
-          PEMBENTUKAN MAGMA HINGGA ERUPSI
+          SIMULASI GEOLOGI INTERAKTIF
         </p>
-        <h1 id="ar-title">Volcano Explorer AR</h1>
+        <h1 id="ar-title">
+          {displayMode === 'preview3d' ? 'Volcano Explorer' : 'Volcano Explorer AR'}
+        </h1>
         <p>
-          Amati rangkaian proses geologi gunung berapi secara berurutan dari
-          pembentukan magma di bawah permukaan, kenaikan dan akumulasi di dapur
-          magma, pembentukan gelembung gas, peningkatan aktivitas vulkanik,
-          hingga erupsi. Simulasi dimulai secara manual agar setiap hubungan
-          sebab-akibat dapat dipelajari dengan jelas.
+          {displayMode === 'preview3d'
+            ? 'Jelajahi proses terbentuknya magma hingga erupsi gunung berapi melalui simulasi penampang 3D interaktif. Amati bagaimana magma terbentuk, bergerak menuju permukaan, terakumulasi di dapur magma, mengalami peningkatan tekanan gas, hingga memicu aktivitas vulkanik dan erupsi.'
+            : 'Pelajari perjalanan proses geologi gunung berapi melalui simulasi interaktif tujuh tahap. Amati pembentukan magma, pergerakannya menuju dapur magma, peningkatan tekanan gas, aktivitas vulkanik, hingga terjadinya erupsi.'}
         </p>
       </div>
 
-      <div className="ar-workspace">
-        <section aria-label="Area visualisasi dan pengendali simulasi" className="ar-scanner">
+      <div
+        className={`ar-workspace${displayMode === 'preview3d' ? ' ar-workspace--preview3d' : ''}`}
+      >
+        <section
+          aria-label="Area visualisasi dan pengendali simulasi"
+          className={`ar-scanner${displayMode === 'preview3d' ? ' ar-scanner--preview3d' : ''}`}
+        >
           <div className="ar-mode-switcher" role="tablist" aria-label="Mode tampilan">
             <button
               aria-selected={displayMode === 'ar'}
@@ -726,7 +1073,7 @@ export function ArExperience() {
               role="tab"
               type="button"
             >
-              Pratinjau Penampang 3D (Non-AR)
+              Eksplorasi 3D Interaktif
             </button>
           </div>
 
@@ -744,11 +1091,13 @@ export function ArExperience() {
                 </strong>
               </div>
               <button
-                aria-label={audioMuted ? 'Aktifkan audio' : 'Bisukan audio'}
+                aria-label={
+                  audioMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'
+                }
                 aria-pressed={audioMuted}
                 className="ar-audio-toggle"
                 onClick={handleToggleAudio}
-                title={audioMuted ? 'Aktifkan audio' : 'Bisukan audio'}
+                title={audioMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'}
                 type="button"
               >
                 <span aria-hidden="true">{audioMuted ? '🔇' : '🔊'}</span>
@@ -759,55 +1108,6 @@ export function ArExperience() {
                   <span aria-hidden="true" className="ar-scanner__reticle">
                     <i />
                   </span>
-                  <span>
-                    {isBusy
-                      ? 'Memuat model penampang 3D & menyiapkan kamera…'
-                      : 'Tekan Mulai kamera lalu arahkan ke kartu target ekspedisi'}
-                  </span>
-                </div>
-              )}
-              {isCameraRunning && status !== 'detected' && (
-                <div className="ar-scanner__hint">
-                  <span aria-hidden="true" />
-                  Arahkan kamera ke kartu target untuk menambatkan model gunung
-                </div>
-              )}
-              {isTargetDetected && (
-                <div className="ar-overlay-card">
-                  {showArInfo && (
-                    <div className="ar-overlay-card__text" aria-live="polite">
-                      <strong>{activeStageDef.title}</strong>
-                      <p>{activeStageDef.causeText}</p>
-                      <small>Amati: {activeStageDef.visualIndicators[0]}</small>
-                    </div>
-                  )}
-                  <div className="ar-overlay-card__actions">
-                    <button
-                      className="ar-control ar-control--primary"
-                      onClick={
-                        snapshot.playbackState === 'running'
-                          ? handlePauseSimulation
-                          : snapshot.playbackState === 'paused'
-                            ? handleResumeSimulation
-                            : handleStartSimulation
-                      }
-                      type="button"
-                    >
-                      {snapshot.playbackState === 'running'
-                        ? 'Jeda'
-                        : snapshot.playbackState === 'paused'
-                          ? 'Lanjutkan'
-                          : 'Mulai Simulasi'}
-                    </button>
-                    <button
-                      aria-expanded={showArInfo}
-                      className="ar-control"
-                      onClick={() => setShowArInfo((value) => !value)}
-                      type="button"
-                    >
-                      {showArInfo ? 'Sembunyikan info' : 'Tampilkan info'}
-                    </button>
-                  </div>
                 </div>
               )}
               <div className="ar-scanner__frame" aria-hidden="true">
@@ -835,11 +1135,13 @@ export function ArExperience() {
                 </strong>
               </div>
               <button
-                aria-label={audioMuted ? 'Aktifkan audio' : 'Bisukan audio'}
+                aria-label={
+                  audioMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'
+                }
                 aria-pressed={audioMuted}
                 className="ar-audio-toggle"
                 onClick={handleToggleAudio}
-                title={audioMuted ? 'Aktifkan audio' : 'Bisukan audio'}
+                title={audioMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'}
                 type="button"
               >
                 <span aria-hidden="true">{audioMuted ? '🔇' : '🔊'}</span>
@@ -849,7 +1151,7 @@ export function ArExperience() {
                   <span aria-hidden="true" className="ar-scanner__reticle">
                     <i />
                   </span>
-                  <span>Memuat model penampang gunung berapi Meshy AI…</span>
+                  <span>Memuat model penampang gunung berapi…</span>
                 </div>
               )}
               {previewReady && (
@@ -876,11 +1178,21 @@ export function ArExperience() {
             </div>
           )}
 
+          {displayMode === 'ar' && (
+            <section aria-labelledby="camera-guide-title" className="ar-camera-guide">
+              <h2 id="camera-guide-title">Pindai Target AR</h2>
+              <p>
+                Arahkan kamera ke kartu target Volcano Explorer untuk
+                menampilkan simulasi gunung berapi dalam augmented reality.
+              </p>
+            </section>
+          )}
+
           {displayMode === 'ar' ? (
             <div className="ar-status-row">
               <div className="ar-status" aria-live="polite" role="status">
                 <span className={`ar-status__dot ar-status__dot--${currentStatus.tone}`} />
-                <span>{currentStatus.label}</span>
+                <span>{currentStatusLabel}</span>
               </div>
               <div className="ar-controls">
                 <button
@@ -889,7 +1201,7 @@ export function ArExperience() {
                   onClick={() => void startCamera()}
                   type="button"
                 >
-                  {isBusy ? 'Menyiapkan kamera…' : 'Mulai kamera'}
+                  {isBusy ? 'Menyiapkan kamera…' : 'Mulai Kamera'}
                 </button>
                 <button
                   className="ar-control"
@@ -897,7 +1209,7 @@ export function ArExperience() {
                   onClick={stopCamera}
                   type="button"
                 >
-                  Hentikan kamera
+                  Hentikan Kamera
                 </button>
                 <button
                   className="ar-control"
@@ -905,7 +1217,7 @@ export function ArExperience() {
                   onClick={() => void resetCameraView()}
                   type="button"
                 >
-                  Reset kamera
+                  Reset Kamera
                 </button>
               </div>
             </div>
@@ -926,9 +1238,136 @@ export function ArExperience() {
             </div>
           )}
 
+          {(displayMode === 'preview3d' ? previewReady : isCameraRunning) && (
+            <div
+              aria-label="Narasi tahap aktif"
+              className="ar-narration-controls"
+              role="group"
+            >
+              <span aria-hidden="true" className="ar-narration-icon">
+                <svg
+                  fill="none"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  width="20"
+                >
+                  <path
+                    d="M11 5 6 9H3v6h3l5 4V5Z"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.7"
+                  />
+                  <path
+                    d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="1.7"
+                  />
+                </svg>
+              </span>
+              <div className="ar-narration-controls__copy">
+                <div className="ar-narration-controls__heading">
+                  <h2>
+                    Narasi Tahap {String(activeStageDef.order).padStart(2, '0')}
+                  </h2>
+                  <span
+                    aria-live="polite"
+                    className={`ar-narration-status ar-narration-status--${
+                      narrationStatus === 'disabled' ? 'idle' : narrationStatus
+                    }`}
+                    role="status"
+                  >
+                    <span aria-hidden="true" />
+                    {narrationStatusLabel}
+                  </span>
+                </div>
+                <p>{activeStageDef.title}</p>
+                {!narrationEnabled && (
+                  <small>Narator nonaktif · simulasi tetap berjalan</small>
+                )}
+                {narrationStatus === 'blocked' && (
+                  <small>
+                    Browser memblokir narasi. Tekan Mulai atau Lanjutkan
+                    simulasi untuk mencoba lagi.
+                  </small>
+                )}
+                {narrationStatus === 'unavailable' && (
+                  <small>
+                    Narasi tidak dapat dimuat. Periksa koneksi dan coba lagi.
+                  </small>
+                )}
+              </div>
+              <div className="ar-narration-controls__buttons">
+                <button
+                  aria-label="Putar ulang narasi tahap aktif"
+                  className="ar-narration-button"
+                  disabled={
+                    !narrationEnabled || snapshot.playbackState !== 'running'
+                  }
+                  onClick={handleNarrationReplay}
+                  title="Putar ulang narasi"
+                  type="button"
+                >
+                  <span aria-hidden="true">↻</span>
+                  <span>Ulangi</span>
+                </button>
+                <button
+                  aria-label={
+                    narrationEnabled
+                      ? 'Nonaktifkan narator'
+                      : 'Aktifkan narator'
+                  }
+                  aria-pressed={narrationEnabled}
+                  className="ar-narration-button"
+                  onClick={handleNarrationToggleEnabled}
+                  title={
+                    narrationEnabled
+                      ? 'Nonaktifkan narator'
+                      : 'Aktifkan narator'
+                  }
+                  type="button"
+                >
+                  <span aria-hidden="true">{narrationEnabled ? '●' : '○'}</span>
+                  <span>
+                    {narrationEnabled ? 'Narator aktif' : 'Narator nonaktif'}
+                  </span>
+                </button>
+                <button
+                  aria-label={
+                    narrationMuted
+                      ? 'Aktifkan suara narator'
+                      : 'Bisukan narator'
+                  }
+                  aria-pressed={narrationMuted}
+                  className="ar-narration-button"
+                  disabled={!narrationEnabled}
+                  onClick={handleNarrationToggleMute}
+                  title={
+                    narrationMuted
+                      ? 'Aktifkan suara narator'
+                      : 'Bisukan narator'
+                  }
+                  type="button"
+                >
+                  <span aria-hidden="true">
+                    {narrationMuted ? '🔇' : '🔊'}
+                  </span>
+                  <span>{narrationMuted ? 'Suarakan' : 'Mute'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {errorMessage && (
             <p className="ar-scanner__error" role="alert">
               {errorMessage}
+            </p>
+          )}
+          {soundEffectStatus === 'unavailable' && (
+            <p className="ar-scanner__error" role="status">
+              Efek suara tidak dapat diputar. Periksa koneksi dan coba mulai
+              simulasi kembali.
             </p>
           )}
 
@@ -936,46 +1375,52 @@ export function ArExperience() {
           <div className="ar-interaction-panel">
             <div className="ar-sim-header">
               <div>
-                <p className="ar-interaction-panel__eyebrow">
-                  PENGENDALI SIMULASI GEOLOGI · 7 TAHAP
+                <h2>Perjalanan Simulasi</h2>
+                <p className="ar-sim-header__description">
+                  Simulasi terdiri dari tujuh tahap yang saling berkaitan untuk
+                  menjelaskan proses geologi gunung berapi.
                 </p>
                 <p className="ar-sim-header__status" aria-live="polite">
-                  Status: <strong>{playbackStatusLabels[snapshot.playbackState]}</strong>
+                  <strong>{playbackStatusLabels[snapshot.playbackState]}</strong>
+                  {' · '}Tahap aktif {stagePercent}%
                   {!canControlSimulation && displayMode === 'ar' && (
                     <span> — Pindai kartu target terlebih dahulu untuk mengaktifkan tombol.</span>
                   )}
                 </p>
               </div>
-              <div className="ar-sim-progress-numbers" aria-label="Persentase progres">
-                <span>Tahap: {stagePercent}%</span>
-                <span>Total: {overallPercent}%</span>
+              <div
+                aria-label={`Tahap ${String(activeStageDef.order).padStart(2, '0')} dari 07`}
+                className="ar-sim-progress-numbers"
+              >
+                <span>
+                  {String(activeStageDef.order).padStart(2, '0')} / 07
+                </span>
+                <strong>{overallPercent}%</strong>
               </div>
             </div>
 
-            {/* Stage progress bar */}
             <div
-              aria-label={`Progres ${activeStageDef.title}`}
+              aria-label={`Progres keseluruhan simulasi ${overallPercent}%`}
               aria-valuemax={100}
               aria-valuemin={0}
-              aria-valuenow={stagePercent}
+              aria-valuenow={overallPercent}
               className="ar-progress-track"
               role="progressbar"
             >
               <div
                 className="ar-progress-track__fill"
-                style={{ width: `${Math.max(4, stagePercent)}%` }}
+                style={{ width: `${overallPercent}%` }}
               />
             </div>
 
-            {/* 7-stage direct stepper */}
             <div
               aria-label="Daftar tahapan proses geologi"
               className="ar-stage-stepper"
               role="group"
             >
-              {GEOLOGICAL_STAGES.map((item, idx) => {
+              {GEOLOGICAL_STAGES.map((item) => {
                 const isCurrent = item.id === snapshot.stage
-                const isPassed = idx < snapshot.stageIndex
+                const isPassed = completedStages.has(item.id)
                 return (
                   <button
                     aria-current={isCurrent ? 'step' : undefined}
@@ -991,13 +1436,23 @@ export function ArExperience() {
                     onClick={() => handleSelectStage(item.id)}
                     type="button"
                   >
-                    {item.shortLabel}
+                    <span className="ar-stage-pill__topline">
+                      <span>{String(item.order).padStart(2, '0')}</span>
+                      {isPassed && (
+                        <span aria-label="Selesai" className="ar-stage-pill__check">
+                          ✓
+                        </span>
+                      )}
+                    </span>
+                    <span className="ar-stage-pill__name">
+                      {item.shortLabel.replace(/^\d+\.\s*/, '')}
+                    </span>
                   </button>
                 )
               })}
             </div>
 
-            {/* Primary playback action buttons required by Section 5 */}
+              <h2 className="ar-sim-controls-heading">Kontrol Simulasi</h2>
             <div
               aria-label="Tombol pengendali jalannya simulasi"
               className="ar-playback-controls"
@@ -1005,27 +1460,25 @@ export function ArExperience() {
             >
               <button
                 className="ar-control ar-control--primary"
-                disabled={!canControlSimulation || snapshot.playbackState === 'running'}
-                onClick={handleStartSimulation}
+                  disabled={!canControlSimulation}
+                  onClick={
+                    snapshot.playbackState === 'running'
+                      ? handlePauseSimulation
+                      : snapshot.playbackState === 'paused'
+                        ? handleResumeSimulation
+                        : snapshot.playbackState === 'complete'
+                          ? handleRestartSimulation
+                          : handleStartSimulation
+                  }
                 type="button"
               >
-                Mulai Simulasi
-              </button>
-              <button
-                className="ar-control"
-                disabled={!canControlSimulation || snapshot.playbackState !== 'running'}
-                onClick={handlePauseSimulation}
-                type="button"
-              >
-                Jeda
-              </button>
-              <button
-                className="ar-control"
-                disabled={!canControlSimulation || snapshot.playbackState !== 'paused'}
-                onClick={handleResumeSimulation}
-                type="button"
-              >
-                Lanjutkan
+                  {snapshot.playbackState === 'running'
+                    ? 'Jeda'
+                    : snapshot.playbackState === 'paused'
+                      ? 'Lanjutkan'
+                      : snapshot.playbackState === 'complete'
+                        ? 'Ulangi Simulasi'
+                        : 'Mulai Simulasi'}
               </button>
               <button
                 className="ar-control"
@@ -1046,24 +1499,29 @@ export function ArExperience() {
               >
                 Tahap Berikutnya
               </button>
-              <button
-                className="ar-control"
-                disabled={
-                  !canControlSimulation ||
-                  (snapshot.playbackState === 'idle' && snapshot.stageIndex === 0)
-                }
-                onClick={handleRestartSimulation}
-                type="button"
-              >
-                Ulangi Simulasi
-              </button>
+              {snapshot.playbackState !== 'complete' && (
+                <button
+                  className="ar-control"
+                  disabled={
+                    !canControlSimulation ||
+                    (snapshot.playbackState === 'idle' &&
+                      snapshot.stageIndex === 0)
+                  }
+                  onClick={handleRestartSimulation}
+                  type="button"
+                >
+                  Ulangi Simulasi
+                </button>
+              )}
             </div>
 
-            {/* Adjustable duration control */}
             <div className="ar-duration-bar">
-              <div className="ar-duration-bar__label">
-                <span>DURASI TAHAP:</span>
-                <strong>{snapshot.stageDurationSeconds.toFixed(1)} detik</strong>
+              <div className="ar-duration-bar__heading">
+                <h3>Kecepatan &amp; durasi</h3>
+                <span>
+                  {snapshot.stageElapsedSeconds.toFixed(1)} /{' '}
+                  {snapshot.stageDurationSeconds.toFixed(1)} dtk
+                </span>
               </div>
               <div className="ar-duration-bar__presets" role="group" aria-label="Preset durasi tahapan">
                 {DURATION_PRESETS.map((preset) => (
@@ -1094,95 +1552,57 @@ export function ArExperience() {
               </label>
             </div>
 
-            {/* Scientific explanation card placed OUTSIDE viewport so it never covers the volcano */}
-            <article
-              aria-live="polite"
-              className="ar-stage-card"
-            >
-              <div className="ar-stage-card__meta">
-                <span className="ar-stage-card__code">
-                  STATUS: {activeStageDef.id}
-                </span>
-                <span>
-                  Tahap {activeStageDef.order} dari {GEOLOGICAL_STAGES.length}
-                </span>
-              </div>
-              <h2 className="ar-stage-card__title">{activeStageDef.title}</h2>
-              <p className="ar-stage-card__cause">
-                <strong>Hubungan Sebab-Akibat:</strong> {activeStageDef.causeText}
-              </p>
-              <p className="ar-stage-card__body">
-                {activeStageDef.scientificExplanation}
-              </p>
-              {activeStageDef.cautionNote && (
-                <p className="ar-stage-card__caution">
-                  {activeStageDef.cautionNote}
-                </p>
-              )}
-              <div className="ar-stage-card__indicators">
-                <span>VISUALISASI AKTIF PADA MODEL 3D:</span>
-                <ul>
-                  {activeStageDef.visualIndicators.map((indicator) => (
-                    <li key={indicator}>{indicator}</li>
-                  ))}
-                </ul>
-              </div>
-            </article>
+            {renderStageCard('ar-stage-card')}
           </div>
         </section>
 
-        <aside aria-labelledby="target-title" className="ar-target-card">
-          <div className="ar-target-card__heading">
-            <div>
-              <p className="ar-target-card__eyebrow">IMAGE TARGET · 01</p>
-              <h2 id="target-title">Kartu ekspedisi</h2>
+        {displayMode === 'ar' && (
+          <aside aria-labelledby="target-title" className="ar-target-card">
+            <div className="ar-target-card__heading">
+              <div>
+                <p className="ar-target-card__eyebrow">TARGET KAMERA AR</p>
+                <h2 id="target-title">Pindai Kartu Target</h2>
+              </div>
+              <span className="ar-target-card__target-mark" aria-hidden="true">
+                ⌖
+              </span>
             </div>
-            <span className="ar-target-card__target-mark" aria-hidden="true">
-              ⌖
-            </span>
-          </div>
-          <a
-            className="ar-target-card__preview-link"
-            download="volcano-explorer-target.svg"
-            href="/assets/markers/volcano-target.svg"
-          >
-            <img
-              alt="Kartu target Volcano Explorer berwarna hitam, krem, dan oranye untuk image tracking"
-              className="ar-target-card__preview"
-              src="/assets/markers/volcano-target.svg"
-            />
-            <span className="ar-target-card__download">Unduh kartu target ↗</span>
-          </a>
-          <ol className="ar-target-card__instructions">
-            <li>
-              Unduh dan cetak utuh pada lebar 14 cm, atau buka pada layar perangkat lain.
-            </li>
-            <li>Letakkan datar, terang, dan seluruh gambar terlihat kamera.</li>
-            <li>
-              Tekan <strong>Mulai kamera</strong>, arahkan ke kartu, lalu tekan{' '}
-              <strong>Mulai Simulasi</strong> untuk mengamati proses dari pembentukan magma hingga erupsi.
-            </li>
-          </ol>
-          <p className="ar-target-card__note">
-            Target pelacakan buatan proyek ini (`volcano.mind`). Bila perangkat tidak
-            memiliki kamera atau kartu cetak, pilih tab{' '}
-            <strong>Pratinjau Penampang 3D (Non-AR)</strong> di atas viewport.
-          </p>
-          <div className="ar-attribution">
-            <span>MODEL 3D &amp; ANIMASI PROSEDURAL</span>
-            <p>
-              Model penampang gunung berapi utama (`Heart of the Volcano`, 2026-12-14)
-              dibuat menggunakan <strong>Meshy AI</strong>; geometri GLB asli
-              dipertahankan tanpa modifikasi. Penampang lempeng subduksi,
-              pelepasan fluida, peleburan sebagian mantel, aliran magma,
-              gelembung gas, indikator seismik/deformasi, asap, kolom abu,
-              lontaran pijar, dan aliran lava dibangun secara prosedural dengan{' '}
-              <strong>Three.js 0.160.0 (MIT)</strong> dan{' '}
-              <strong>MindAR 1.2.5 (MIT)</strong> sebagai visualisasi edukatif
-              (bukan prediksi erupsi).
+            <a
+              className="ar-target-card__preview-link"
+              download="volcano-explorer-target.svg"
+              href="/assets/markers/volcano-target.svg"
+            >
+              <img
+                alt="Kartu target Volcano Explorer berwarna hitam, krem, dan oranye untuk image tracking"
+                className="ar-target-card__preview"
+                src="/assets/markers/volcano-target.svg"
+              />
+              <span className="ar-target-card__download">
+                Kartu target AR ↗
+              </span>
+            </a>
+            <ol className="ar-target-card__instructions">
+              <li>
+                Buka target pada layar perangkat lain atau cetak dengan jelas
+                agar seluruh pola terlihat.
+              </li>
+              <li>
+                Letakkan kartu pada permukaan datar dengan pencahayaan yang
+                cukup.
+              </li>
+              <li>
+                Tekan <strong>Mulai kamera</strong>, arahkan ke kartu, lalu tekan{' '}
+                <strong>Mulai Simulasi</strong> untuk mengamati proses dari
+                pembentukan magma hingga erupsi.
+              </li>
+            </ol>
+            <p className="ar-target-card__note">
+              Pastikan seluruh kartu terlihat di dalam kamera. Jika tidak
+              menggunakan kamera, pilih tab{' '}
+              <strong>Eksplorasi 3D Interaktif</strong> di atas viewport.
             </p>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
     </section>
   )

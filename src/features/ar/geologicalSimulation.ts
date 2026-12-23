@@ -9,6 +9,21 @@ export type GeologicalStageId =
 
 export type SimulationPlaybackState = 'idle' | 'running' | 'paused' | 'complete'
 
+export type GeologicalSourceId =
+  | 'restful-or-restless'
+  | 'dynamic-planet'
+  | 'nps-volcanic-eruptions'
+  | 'how-can-we-tell'
+  | 'how-do-volcanoes-erupt'
+  | 'usgs-dike'
+
+export interface GeologicalSourceReference {
+  id: GeologicalSourceId
+  agency: 'USGS' | 'NPS'
+  title: string
+  url: string
+}
+
 export interface GeologicalStageDefinition {
   id: GeologicalStageId
   order: number
@@ -19,6 +34,8 @@ export interface GeologicalStageDefinition {
   cautionNote?: string
   visualIndicators: readonly string[]
   defaultDurationSeconds: number
+  sourceIds: readonly GeologicalSourceId[]
+  reviewNote?: string
 }
 
 export interface GeologicalVisualWeights {
@@ -99,6 +116,47 @@ export const GEOLOGICAL_STAGE_ORDER: readonly GeologicalStageId[] = [
   'ERUPSI',
 ]
 
+export const GEOLOGICAL_SOURCE_REFERENCES: Readonly<
+  Record<GeologicalSourceId, GeologicalSourceReference>
+> = {
+  'how-do-volcanoes-erupt': {
+    id: 'how-do-volcanoes-erupt',
+    agency: 'USGS',
+    title: 'How Do Volcanoes Erupt?',
+    url: 'https://www.usgs.gov/faqs/how-do-volcanoes-erupt',
+  },
+  'restful-or-restless': {
+    id: 'restful-or-restless',
+    agency: 'USGS',
+    title: "Restful or restless? How we recognize volcanic 'unrest'",
+    url: 'https://www.usgs.gov/observatories/calvo/news/restful-or-restless-how-we-recognize-volcanic-unrest',
+  },
+  'dynamic-planet': {
+    id: 'dynamic-planet',
+    agency: 'USGS',
+    title: 'Dynamic Planet',
+    url: 'https://volcanoes.usgs.gov/about/edu/dynamicplanet/nutshell.php',
+  },
+  'nps-volcanic-eruptions': {
+    id: 'nps-volcanic-eruptions',
+    agency: 'NPS',
+    title: 'Volcanic Eruptions',
+    url: 'https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm',
+  },
+  'how-can-we-tell': {
+    id: 'how-can-we-tell',
+    agency: 'USGS',
+    title: 'How can we tell when a volcano will erupt?',
+    url: 'https://www.usgs.gov/faqs/how-can-we-tell-when-volcano-will-erupt',
+  },
+  'usgs-dike': {
+    id: 'usgs-dike',
+    agency: 'USGS',
+    title: 'Dike',
+    url: 'https://volcanoes.usgs.gov/vsc/glossary/dike.html',
+  },
+}
+
 export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
   {
     id: 'NORMAL',
@@ -106,17 +164,16 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '1. Normal',
     title: 'Tahap 1 — Kondisi Awal Gunung Berapi',
     causeText:
-      'Pengantar sistem geologi: struktur permukaan dan bawah permukaan gunung berapi dalam keadaan dorman sebelum suplai magma aktif bergerak naik.',
+      'Kondisi awal sistem gunung berapi: struktur permukaan dan bawah permukaan berada pada tingkat aktivitas dasar (background activity). Kondisi ini menjadi acuan untuk mengenali perubahan aktivitas seperti peningkatan gempa vulkanik, deformasi permukaan, dan perubahan emisi gas.',
     scientificExplanation:
-      'Gunung berapi merupakan bagian dari sistem geologi yang dipengaruhi proses termal dan tektonik di dalam bumi. Di bawah tubuh stratovolcano terdapat lapisan batuan kerak, jalur rekahan, serta ruang penyimpanan magma yang pada kondisi dorman ini tampak dingin tanpa aktivitas permukaan.',
-    cautionNote:
-      'Pada kondisi awal ini pendaran magma diredupkan (dorman), tanpa partikel gas, asap, maupun getaran seismik.',
+      'Kondisi awal sistem gunung berapi: struktur permukaan dan bawah permukaan berada pada tingkat aktivitas dasar (background activity). Kondisi ini menjadi acuan untuk mengenali perubahan aktivitas seperti peningkatan gempa vulkanik, deformasi permukaan, dan perubahan emisi gas.',
     visualIndicators: [
-      'Jalur magma bawaan pada penampang berada dalam kondisi dingin/dorman',
-      'Siluet mantel & lempeng subduksi bawah tanah tampak redup dan diam',
-      'Tidak ada aliran magma naik, emisi gas, asap kawah, maupun getaran seismik',
+      'Struktur permukaan dan bawah permukaan berada pada tingkat aktivitas dasar',
+      'Gempa vulkanik, deformasi permukaan, dan emisi gas dibandingkan dengan kondisi dasar',
+      'Perubahan aktivitas menjadi acuan untuk mengenali peningkatan aktivitas',
     ],
     defaultDurationSeconds: 8,
+    sourceIds: ['restful-or-restless'],
   },
   {
     id: 'PEMBENTUKAN_MAGMA',
@@ -124,17 +181,16 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '2. Pembentukan',
     title: 'Tahap 2 — Proses Pembentukan Magma',
     causeText:
-      'Sebab geologi: penunjaman lempeng subduksi memicu gesekan dan pelepasan fluida di mantel sehingga batuan mengalami peleburan sebagian (partial melting).',
+      'Proses geologi: pada zona subduksi, lempeng samudra yang menunjam melepaskan fluida ke mantel di atasnya. Fluida tersebut menurunkan temperatur leleh batuan mantel sehingga terjadi peleburan sebagian (partial melting) dan menghasilkan magma.',
     scientificExplanation:
-      'Magma dapat terbentuk melalui beberapa mekanisme geologi: (1) penambahan fluida volatil dari lempeng yang menunjam ke baji mantel, (2) penurunan tekanan (dekompresi), atau (3) peningkatan suhu lokal. Pada penampang X-Ray bawah tanah ini, lempeng tektonik menunjam miring ke kanan bawah dan memicu zona pelelehan panas terfokus di titik gesekannya.',
-    cautionNote:
-      'Catatan ilmiah: tidak semua gunung berapi terbentuk karena subduksi; gunung api juga dapat terbentuk di punggung tengah samudra atau titik panas (hotspot).',
+      'Proses geologi: pada zona subduksi, lempeng samudra yang menunjam melepaskan fluida ke mantel di atasnya. Fluida tersebut menurunkan temperatur leleh batuan mantel sehingga terjadi peleburan sebagian (partial melting) dan menghasilkan magma.',
     visualIndicators: [
-      'Penampang X-Ray lempeng subduksi dengan tepi bercahaya & garis alir bergerak miring ke bawah',
-      'Zona pelelehan (melting zone) merah-oranye menyala terfokus dan berdenyut di titik gesekan lempeng',
-      'Siluet lapisan mantel bawah tanah menyatu dengan alas penampang gunung',
+      'Lempeng samudra yang menunjam melepaskan fluida ke mantel di atasnya',
+      'Fluida menurunkan temperatur leleh batuan mantel',
+      'Peleburan sebagian menghasilkan magma',
     ],
     defaultDurationSeconds: 12,
+    sourceIds: ['dynamic-planet'],
   },
   {
     id: 'PERGERAKAN_MAGMA',
@@ -142,15 +198,16 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '3. Pergerakan',
     title: 'Tahap 3 — Pergerakan Magma Menuju Kerak Bumi',
     causeText:
-      'Akibat peleburan sebagian: lelehan magma memiliki densitas lebih rendah daripada batuan padat di sekitarnya sehingga terdorong naik oleh gaya apung.',
+      'Akibat peleburan sebagian: magma memiliki densitas lebih rendah daripada batuan padat di sekitarnya sehingga cenderung naik akibat gaya apung. Dalam perjalanannya, magma dapat bergerak melalui rekahan batuan atau jalur intrusi yang disebut dike.',
     scientificExplanation:
-      'Magma yang terbentuk di zona pelelehan memiliki massa jenis lebih rendah dibanding batuan mantel sekitarnya. Gaya apung (buoyancy) dan gradien tekanan mendorong sulur-sulur aliran magma pijar beserta partikel bara halus bergerak naik menuju dasar dapur magma.',
+      'Akibat peleburan sebagian: magma memiliki densitas lebih rendah daripada batuan padat di sekitarnya sehingga cenderung naik akibat gaya apung. Dalam perjalanannya, magma dapat bergerak melalui rekahan batuan atau jalur intrusi yang disebut dike.',
     visualIndicators: [
-      'Jalur sulur magma membara (UV scrolling) & partikel bara halus naik dari titik pelelehan ke bawah dapur magma',
-      'Dasar dapur magma pada tekstur penampang mulai menyala hangat',
-      'Pergerakan lempeng subduksi dan denyut zona pelelehan terus memasok lelehan baru',
+      'Magma memiliki densitas lebih rendah daripada batuan padat di sekitarnya',
+      'Gaya apung mendorong magma naik',
+      'Magma bergerak melalui rekahan batuan atau jalur intrusi dike',
     ],
     defaultDurationSeconds: 11,
+    sourceIds: ['nps-volcanic-eruptions', 'usgs-dike'],
   },
   {
     id: 'AKUMULASI_MAGMA',
@@ -158,15 +215,16 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '4. Akumulasi',
     title: 'Tahap 4 — Akumulasi Magma di Dapur Magma',
     causeText:
-      'Akibat kenaikan magma: ketika mencapai lapisan kerak dengan kontras densitas dan batuan penahan, magma tertahan dan terakumulasi.',
+      'Akibat kenaikan magma: magma dapat berkumpul di bagian bawah kerak bumi atau membentuk dapur magma ketika mencapai wilayah dengan kondisi keseimbangan gaya apung dan tekanan terhadap batuan di sekitarnya.',
     scientificExplanation:
-      'Saat menembus kerak bumi, magma terakumulasi di dalam dapur magma dan meningkatkan volume serta energi termal sistem. Dapur magma berpendar terang dan berdenyut secara konvektif, memantulkan cahaya panas ke dinding batuan penampang di sekelilingnya.',
+      'Akibat kenaikan magma: magma dapat berkumpul di bagian bawah kerak bumi atau membentuk dapur magma ketika mencapai wilayah dengan kondisi keseimbangan gaya apung dan tekanan terhadap batuan di sekitarnya.',
     visualIndicators: [
-      'Dapur magma pada tekstur penampang menyala terang dengan efek berdenyut (pulsing)',
-      'Pantulan cahaya oranye-merah menerangi dinding batuan sekitar dapur magma',
-      'Suplai magma dari mantel bawah tetap terhubung ke ruang akumulasi',
+      'Magma dapat berkumpul di bagian bawah kerak bumi',
+      'Dapur magma terbentuk pada wilayah keseimbangan gaya apung dan tekanan',
+      'Akumulasi magma terjadi pada kondisi keseimbangan terhadap batuan di sekitarnya',
     ],
     defaultDurationSeconds: 11,
+    sourceIds: ['nps-volcanic-eruptions'],
   },
   {
     id: 'PENINGKATAN_TEKANAN',
@@ -174,15 +232,16 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '5. Tekanan Gas',
     title: 'Tahap 5 — Peningkatan Tekanan dan Eksolusi Gas',
     causeText:
-      'Akibat akumulasi & naiknya magma: penurunan tekanan keliling membuat gas volatil terlarut mengalami eksolusi dan mendorong magma ke pipa utama serta sill/dike.',
+      'Akibat akumulasi dan kenaikan magma: ketika magma bergerak mendekati permukaan, tekanan di sekitarnya menurun sehingga gas volatil yang sebelumnya terlarut mulai keluar dari magma dan membentuk gelembung. Ekspansi gas tersebut meningkatkan tekanan dan dapat membantu mendorong magma menuju permukaan.',
     scientificExplanation:
-      'Magma mengandung gas terlarut seperti uap air (H₂O), karbon dioksida (CO₂), dan sulfur dioksida (SO₂). Saat magma mendesak naik mengisi pipa utama dan retakan samping (sill/dike), gas keluar dari larutan dan bergerak naik secara turbulen di sepanjang saluran.',
+      'Akibat akumulasi dan kenaikan magma: ketika magma bergerak mendekati permukaan, tekanan di sekitarnya menurun sehingga gas volatil yang sebelumnya terlarut mulai keluar dari magma dan membentuk gelembung. Ekspansi gas tersebut meningkatkan tekanan dan dapat membantu mendorong magma menuju permukaan.',
     visualIndicators: [
-      'Pendaran magma naik mengisi pipa utama dan retakan samping (sill/dike)',
-      'Partikel gas lembut semi-transparan naik bergoyang (turbulensi) di sepanjang pipa',
-      'Intensitas panas dan denyut tekanan internal meningkat',
+      'Tekanan di sekitar magma menurun saat mendekati permukaan',
+      'Gas volatil terlarut keluar dan membentuk gelembung',
+      'Ekspansi gas meningkatkan tekanan dan membantu mendorong magma',
     ],
     defaultDurationSeconds: 12,
+    sourceIds: ['nps-volcanic-eruptions'],
   },
   {
     id: 'AKTIVITAS_VULKANIK',
@@ -190,17 +249,16 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '6. Aktivitas',
     title: 'Tahap 6 — Aktivitas Vulkanik Menjelang Erupsi',
     causeText:
-      'Akibat desakan magma & tekanan gas hingga dekat permukaan: batuan sekitar mengalami getaran seismik dan gas mulai keluar dari kawah.',
+      'Akibat meningkatnya aktivitas sistem magmatik: pergerakan magma dapat memicu peningkatan gempa vulkanik, deformasi permukaan, serta perubahan aktivitas fumarola dan emisi gas. Gejala tersebut menjadi indikator peningkatan aktivitas gunung berapi, tetapi tidak selalu berakhir dengan erupsi.',
     scientificExplanation:
-      'Ketika kolom magma menyala penuh mendekati bibir kawah, tegangan mekanis batuan memicu aktivitas gempa vulkanik yang merambat sebagai gelombang seismik serta getaran mikro pada tubuh gunung, disertai keluarnya hembusan asap tipis dari kawah.',
-    cautionNote:
-      'Penting: tidak seluruh gejala tersebut selalu muncul seragam pada setiap gunung berapi, dan simulasi ini bukan alat prediksi waktu erupsi.',
+      'Akibat meningkatnya aktivitas sistem magmatik: pergerakan magma dapat memicu peningkatan gempa vulkanik, deformasi permukaan, serta perubahan aktivitas fumarola dan emisi gas. Gejala tersebut menjadi indikator peningkatan aktivitas gunung berapi, tetapi tidak selalu berakhir dengan erupsi.',
     visualIndicators: [
-      'Saluran magma menyala penuh hingga mendekati bibir kawah',
-      'Getaran mikro (micro-shake) halus pada tubuh gunung disertai gelombang seismik melingkar yang memudar',
-      'Asap tipis mulai keluar dan membubung perlahan dari kawah puncak',
+      'Pergerakan magma dapat meningkatkan gempa vulkanik',
+      'Deformasi permukaan serta perubahan fumarola dan emisi gas dapat muncul',
+      'Gejala tersebut tidak selalu berakhir dengan erupsi',
     ],
     defaultDurationSeconds: 13,
+    sourceIds: ['how-can-we-tell'],
   },
   {
     id: 'ERUPSI',
@@ -208,23 +266,23 @@ export const GEOLOGICAL_STAGES: readonly GeologicalStageDefinition[] = [
     shortLabel: '7. Erupsi',
     title: 'Tahap 7 — Erupsi Gunung Berapi',
     causeText:
-      'Akibat pelampauan ambang tekanan & terbukanya kawah: ekspansi gas yang cepat melontarkan material pijar, kolom asap erupsi, dan mengalirkan lava di lereng.',
+      'Akibat meningkatnya tekanan gas dan keluarnya magma ke permukaan: erupsi dapat menghasilkan material vulkanik seperti abu, fragmen batuan, dan material pijar. Bergantung pada karakteristik magma dan tipe erupsi, aktivitas tersebut juga dapat membentuk kolom erupsi atau aliran lava di lereng gunung.',
     scientificExplanation:
-      'Saat tekanan magma dan gas melampaui daya tahan batuan penutup, erupsi melepaskan material vulkanik ke permukaan secara bersamaan: kolom asap dan abu lembut yang membubung dan membesar saat naik, percikan material pijar bergravitasi dari kawah, serta aliran lava membara yang menuruni kontur lereng.',
-    cautionNote:
-      'Visualisasi ini menyajikan komponen erupsi secara edukatif; pada kejadian nyata, karakter erupsi tiap gunung berapi bervariasi antara eksplosif dan efusif.',
+      'Akibat meningkatnya tekanan gas dan keluarnya magma ke permukaan: erupsi dapat menghasilkan material vulkanik seperti abu, fragmen batuan, dan material pijar. Bergantung pada karakteristik magma dan tipe erupsi, aktivitas tersebut juga dapat membentuk kolom erupsi atau aliran lava di lereng gunung.',
     visualIndicators: [
-      'Pendaran magma maksimal hingga kawah disertai getaran seismik yang lebih kuat',
-      'Asap erupsi bertekstur awan lembut membubung, membesar, dan memudar saat naik',
-      'Percikan api pijar terlontar dari kawah serta aliran lava membara menempel menuruni kontur lereng',
+      'Erupsi dapat menghasilkan abu, fragmen batuan, dan material pijar',
+      'Kolom erupsi dapat terbentuk bergantung karakteristik magma dan tipe erupsi',
+      'Aliran lava dapat terbentuk di lereng gunung pada tipe erupsi tertentu',
     ],
     defaultDurationSeconds: 16,
+    sourceIds: ['how-do-volcanoes-erupt'],
   },
 ]
 
 const MIN_DURATION_MULTIPLIER = 0.5
 const MAX_DURATION_MULTIPLIER = 2.5
 const TRANSITION_BLEND_SECONDS = 0.75
+export const NARRATION_POST_HOLD_SECONDS = 2.5
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
@@ -440,6 +498,14 @@ export function getStageDefinition(stage: GeologicalStageId): GeologicalStageDef
   return found ?? GEOLOGICAL_STAGES[0]
 }
 
+export function getStageSourceReferences(
+  stage: GeologicalStageId,
+): readonly GeologicalSourceReference[] {
+  return getStageDefinition(stage).sourceIds.map(
+    (sourceId) => GEOLOGICAL_SOURCE_REFERENCES[sourceId],
+  )
+}
+
 export class GeologicalSimulationController {
   private currentStageIndex = 0
   private playback: SimulationPlaybackState = 'idle'
@@ -448,6 +514,8 @@ export class GeologicalSimulationController {
   private totalTime = 0
   private previousWeights: GeologicalVisualWeights = computeTargetWeightsForStage('NORMAL', 0)
   private transitionElapsed = TRANSITION_BLEND_SECONDS
+  private transitionWhilePaused = false
+  private readonly narrationDurations = new Map<number, number>()
 
   get stage(): GeologicalStageId {
     return GEOLOGICAL_STAGE_ORDER[this.currentStageIndex]
@@ -461,9 +529,40 @@ export class GeologicalSimulationController {
     return this.playback
   }
 
+  get isTransitioning(): boolean {
+    return (
+      (this.playback !== 'paused' || this.transitionWhilePaused) &&
+      this.transitionElapsed < TRANSITION_BLEND_SECONDS
+    )
+  }
+
   getStageDurationSeconds(index = this.currentStageIndex): number {
     const def = GEOLOGICAL_STAGES[index] ?? GEOLOGICAL_STAGES[0]
+    const narrationDuration = this.narrationDurations.get(index)
+    if (narrationDuration !== undefined) {
+      return (
+        narrationDuration * this.durationMultiplier +
+        NARRATION_POST_HOLD_SECONDS
+      )
+    }
     return def.defaultDurationSeconds * this.durationMultiplier
+  }
+
+  setNarrationStageDuration(index: number, durationSeconds: number): void {
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= GEOLOGICAL_STAGE_ORDER.length ||
+      !Number.isFinite(durationSeconds) ||
+      durationSeconds <= 0
+    ) {
+      return
+    }
+    this.narrationDurations.set(index, durationSeconds)
+  }
+
+  clearNarrationStageDurations(): void {
+    this.narrationDurations.clear()
   }
 
   setDurationMultiplier(multiplier: number): GeologicalSimulationSnapshot {
@@ -492,6 +591,7 @@ export class GeologicalSimulationController {
   pause(): GeologicalSimulationSnapshot {
     if (this.playback === 'running') {
       this.playback = 'paused'
+      this.transitionWhilePaused = false
     }
     return this.getSnapshot()
   }
@@ -509,6 +609,7 @@ export class GeologicalSimulationController {
     this.playback = 'idle'
     this.previousWeights = computeTargetWeightsForStage('NORMAL', 0)
     this.transitionElapsed = TRANSITION_BLEND_SECONDS
+    this.transitionWhilePaused = false
     return this.getSnapshot()
   }
 
@@ -521,6 +622,7 @@ export class GeologicalSimulationController {
     if (this.playback === 'running' || this.playback === 'complete') {
       this.playback = 'paused'
     }
+    this.transitionWhilePaused = this.playback === 'paused'
     return this.getSnapshot()
   }
 
@@ -533,6 +635,7 @@ export class GeologicalSimulationController {
     if (this.playback === 'running' || this.playback === 'complete') {
       this.playback = 'paused'
     }
+    this.transitionWhilePaused = this.playback === 'paused'
     return this.getSnapshot()
   }
 
@@ -550,6 +653,7 @@ export class GeologicalSimulationController {
     if (this.playback === 'complete') {
       this.playback = 'paused'
     }
+    this.transitionWhilePaused = this.playback === 'paused'
     return this.getSnapshot()
   }
 
@@ -557,11 +661,17 @@ export class GeologicalSimulationController {
     const dt = clamp(Number.isFinite(deltaSeconds) ? deltaSeconds : 0, 0, 0.05)
     this.totalTime += dt
 
-    if (this.transitionElapsed < TRANSITION_BLEND_SECONDS) {
+    if (
+      (this.playback !== 'paused' || this.transitionWhilePaused) &&
+      this.transitionElapsed < TRANSITION_BLEND_SECONDS
+    ) {
       this.transitionElapsed = Math.min(
         TRANSITION_BLEND_SECONDS,
         this.transitionElapsed + dt,
       )
+      if (this.transitionElapsed >= TRANSITION_BLEND_SECONDS) {
+        this.transitionWhilePaused = false
+      }
     }
 
     if (this.playback !== 'running') {
@@ -619,8 +729,8 @@ export class GeologicalSimulationController {
         ? targetWeights
         : lerpWeights(this.previousWeights, targetWeights, blendAlpha)
 
-    const totalDefaultSeconds = GEOLOGICAL_STAGES.reduce(
-      (sum, item) => sum + item.defaultDurationSeconds * this.durationMultiplier,
+    const totalDurationSeconds = GEOLOGICAL_STAGES.reduce(
+      (sum, _item, index) => sum + this.getStageDurationSeconds(index),
       0,
     )
     let elapsedBeforeStage = 0
@@ -628,8 +738,8 @@ export class GeologicalSimulationController {
       elapsedBeforeStage += this.getStageDurationSeconds(i)
     }
     const overallProgress =
-      totalDefaultSeconds > 0
-        ? clamp01((elapsedBeforeStage + this.stageElapsed) / totalDefaultSeconds)
+      totalDurationSeconds > 0
+        ? clamp01((elapsedBeforeStage + this.stageElapsed) / totalDurationSeconds)
         : 0
 
     return {

@@ -1,6 +1,9 @@
 import { Group, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { AR_SUBSURFACE_DEPTH, createCardMount } from './arPlacement'
+import {
+  AR_SUBSURFACE_DEPTH,
+  createCardMount,
+} from '../../../features/ar/arPlacement'
 
 describe('penempatan model di atas kartu AR', () => {
   it('menegakkan model ke arah +Z kartu dengan bagian terbawah di permukaan kartu', () => {

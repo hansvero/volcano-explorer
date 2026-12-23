@@ -28,17 +28,20 @@ import {
   GEOLOGICAL_STAGE_ORDER,
   GEOLOGICAL_STAGES,
   GeologicalSimulationController,
+  NARRATION_POST_HOLD_SECONDS,
   STAGE_SHADER_SPECS,
-} from './geologicalSimulation'
+  getStageDefinition,
+  getStageSourceReferences,
+} from '../../../features/ar/geologicalSimulation'
 import {
   A01_SOURCE_AXIS,
   CUTAWAY_ANGLE,
   getVolcanoPlacement,
   normalizeVolcanoModel,
   VolcanoArScene,
-} from './volcanoArScene'
+} from '../../../features/ar/volcanoArScene'
 
-function createAuditedMeshyMockModel(): { group: Group; mesh: Mesh } {
+function createAuditedCutawayMockModel(): { group: Group; mesh: Mesh } {
   const geo = new BoxGeometry(1.899512, 1.650534, 1.761681)
   geo.translate(-0.001934, -0.002443, -0.00179)
   const mat = new MeshStandardMaterial({ color: 0x6b5c4d })
@@ -65,6 +68,95 @@ describe('Coordinate normalization and AR placement', () => {
     expect(bounds.getSize(new Vector3()).z).toBeCloseTo(3)
   })
 
+  describe('Geological stage source references', () => {
+    it('maps every stage to the requested official references', () => {
+      const expectedSourceIds = {
+        NORMAL: ['restful-or-restless'],
+        PEMBENTUKAN_MAGMA: ['dynamic-planet'],
+        PERGERAKAN_MAGMA: ['nps-volcanic-eruptions', 'usgs-dike'],
+        AKUMULASI_MAGMA: ['nps-volcanic-eruptions'],
+        PENINGKATAN_TEKANAN: ['nps-volcanic-eruptions'],
+        AKTIVITAS_VULKANIK: ['how-can-we-tell'],
+        ERUPSI: ['how-do-volcanoes-erupt'],
+      } as const
+      const expectedSourceUrls = {
+        'restful-or-restless':
+          'https://www.usgs.gov/observatories/calvo/news/restful-or-restless-how-we-recognize-volcanic-unrest',
+        'dynamic-planet':
+          'https://volcanoes.usgs.gov/about/edu/dynamicplanet/nutshell.php',
+        'nps-volcanic-eruptions':
+          'https://www.nps.gov/subjects/volcanoes/volcanic-eruptions.htm',
+        'how-can-we-tell':
+          'https://www.usgs.gov/faqs/how-can-we-tell-when-volcano-will-erupt',
+        'how-do-volcanoes-erupt':
+          'https://www.usgs.gov/faqs/how-do-volcanoes-erupt',
+        'usgs-dike':
+          'https://volcanoes.usgs.gov/vsc/glossary/dike.html',
+      } as const
+      const expectedSourceTitles = {
+        'restful-or-restless':
+          "Restful or restless? How we recognize volcanic 'unrest'",
+        'dynamic-planet': 'Dynamic Planet',
+        'nps-volcanic-eruptions': 'Volcanic Eruptions',
+        'how-can-we-tell':
+          'How can we tell when a volcano will erupt?',
+        'how-do-volcanoes-erupt': 'How Do Volcanoes Erupt?',
+        'usgs-dike': 'Dike',
+      } as const
+
+      for (const stage of GEOLOGICAL_STAGES) {
+        const sources = getStageSourceReferences(stage.id)
+        expect(stage.sourceIds).toEqual(expectedSourceIds[stage.id])
+        expect(sources).toHaveLength(stage.sourceIds.length)
+        for (const source of sources) {
+          expect(['USGS', 'NPS']).toContain(source.agency)
+          expect(source.title).toBe(expectedSourceTitles[source.id])
+          expect(source.url).toBe(expectedSourceUrls[source.id])
+        }
+      }
+
+      expect(getStageDefinition('PEMBENTUKAN_MAGMA').sourceIds).toEqual([
+        'dynamic-planet',
+      ])
+      expect(getStageDefinition('PEMBENTUKAN_MAGMA').causeText).toContain(
+        'lempeng samudra yang menunjam melepaskan fluida',
+      )
+      expect(getStageDefinition('PERGERAKAN_MAGMA').sourceIds).toEqual([
+        'nps-volcanic-eruptions',
+        'usgs-dike',
+      ])
+      expect(getStageDefinition('PENINGKATAN_TEKANAN').sourceIds).toEqual([
+        'nps-volcanic-eruptions',
+      ])
+    })
+  })
+
+  describe('Final geological stage material', () => {
+    it('keeps every displayed stage description identical to the approved text', () => {
+      const approvedDescriptions = {
+        NORMAL:
+          'Kondisi awal sistem gunung berapi: struktur permukaan dan bawah permukaan berada pada tingkat aktivitas dasar (background activity). Kondisi ini menjadi acuan untuk mengenali perubahan aktivitas seperti peningkatan gempa vulkanik, deformasi permukaan, dan perubahan emisi gas.',
+        PEMBENTUKAN_MAGMA:
+          'Proses geologi: pada zona subduksi, lempeng samudra yang menunjam melepaskan fluida ke mantel di atasnya. Fluida tersebut menurunkan temperatur leleh batuan mantel sehingga terjadi peleburan sebagian (partial melting) dan menghasilkan magma.',
+        PERGERAKAN_MAGMA:
+          'Akibat peleburan sebagian: magma memiliki densitas lebih rendah daripada batuan padat di sekitarnya sehingga cenderung naik akibat gaya apung. Dalam perjalanannya, magma dapat bergerak melalui rekahan batuan atau jalur intrusi yang disebut dike.',
+        AKUMULASI_MAGMA:
+          'Akibat kenaikan magma: magma dapat berkumpul di bagian bawah kerak bumi atau membentuk dapur magma ketika mencapai wilayah dengan kondisi keseimbangan gaya apung dan tekanan terhadap batuan di sekitarnya.',
+        PENINGKATAN_TEKANAN:
+          'Akibat akumulasi dan kenaikan magma: ketika magma bergerak mendekati permukaan, tekanan di sekitarnya menurun sehingga gas volatil yang sebelumnya terlarut mulai keluar dari magma dan membentuk gelembung. Ekspansi gas tersebut meningkatkan tekanan dan dapat membantu mendorong magma menuju permukaan.',
+        AKTIVITAS_VULKANIK:
+          'Akibat meningkatnya aktivitas sistem magmatik: pergerakan magma dapat memicu peningkatan gempa vulkanik, deformasi permukaan, serta perubahan aktivitas fumarola dan emisi gas. Gejala tersebut menjadi indikator peningkatan aktivitas gunung berapi, tetapi tidak selalu berakhir dengan erupsi.',
+        ERUPSI:
+          'Akibat meningkatnya tekanan gas dan keluarnya magma ke permukaan: erupsi dapat menghasilkan material vulkanik seperti abu, fragmen batuan, dan material pijar. Bergantung pada karakteristik magma dan tipe erupsi, aktivitas tersebut juga dapat membentuk kolom erupsi atau aliran lava di lereng gunung.',
+      } as const
+
+      for (const stage of GEOLOGICAL_STAGES) {
+        expect(stage.causeText).toBe(approvedDescriptions[stage.id])
+        expect(stage.scientificExplanation).toBe(stage.causeText)
+      }
+    })
+  })
+
   it('normalizes a Z-up source to Y-up without changing its geometry', () => {
     const model = new Group()
     model.add(new Mesh(new BoxGeometry(2, 1, 3), new MeshStandardMaterial()))
@@ -77,7 +169,7 @@ describe('Coordinate normalization and AR placement', () => {
     expect(size.z).toBeCloseTo(1)
   })
 
-  it('places the audited Meshy GLB bounds cleanly on the target plane', () => {
+  it('places the active GLB bounds cleanly on the target plane', () => {
     const bounds = new Box3(
       new Vector3(-0.95169, -0.82771, -0.88263),
       new Vector3(0.947822, 0.822824, 0.879052),
@@ -176,6 +268,65 @@ describe('7-stage geological state machine & shader target specs', () => {
     expect(resetSnap.stageProgress).toBe(0)
   })
 
+  it('uses actual narration duration plus the post-narration hold', () => {
+    const controller = new GeologicalSimulationController()
+    controller.setNarrationStageDuration(0, 23.875875)
+    controller.setDurationMultiplier(0.6)
+
+    expect(controller.getStageDurationSeconds(0)).toBeCloseTo(
+      23.875875 * 0.6 + NARRATION_POST_HOLD_SECONDS,
+    )
+
+    controller.setDurationMultiplier(1.5)
+    expect(controller.getStageDurationSeconds(0)).toBeCloseTo(
+      23.875875 * 1.5 + NARRATION_POST_HOLD_SECONDS,
+    )
+
+    controller.clearNarrationStageDurations()
+    expect(controller.getStageDurationSeconds(0)).toBeCloseTo(
+      GEOLOGICAL_STAGES[0].defaultDurationSeconds * 1.5,
+    )
+  })
+
+  it('calculates total progress from the durations of all active timeline stages', () => {
+    const controller = new GeologicalSimulationController()
+    const narrationDurations = [10, 11, 12, 13, 14, 15, 16]
+    narrationDurations.forEach((duration, index) => {
+      controller.setNarrationStageDuration(index, duration)
+    })
+    controller.setDurationMultiplier(0.6)
+    controller.start()
+
+    const totalDuration = narrationDurations.reduce(
+      (total, duration) =>
+        total + duration * 0.6 + NARRATION_POST_HOLD_SECONDS,
+      0,
+    )
+    expect(controller.update(1).overallProgress).toBeCloseTo(
+      0.05 / totalDuration,
+    )
+  })
+
+  it('freezes timeline visuals on pause but still blends an explicitly selected stage', () => {
+    const controller = new GeologicalSimulationController()
+    controller.start()
+    controller.update(0.05)
+    controller.pause()
+    const paused = controller.getSnapshot()
+
+    const stillPaused = controller.update(0.05)
+    expect(stillPaused.stageElapsedSeconds).toBe(paused.stageElapsedSeconds)
+    expect(stillPaused.weights).toEqual(paused.weights)
+
+    const selected = controller.nextStage()
+    const transitioning = controller.update(0.05)
+    expect(selected.playbackState).toBe('paused')
+    expect(transitioning.stage).toBe('PEMBENTUKAN_MAGMA')
+    expect(transitioning.weights.magmaLevel).toBeGreaterThan(
+      selected.weights.magmaLevel,
+    )
+  })
+
   it('progresses sequentially through all 7 stages to completion', () => {
     const ctrl = new GeologicalSimulationController()
     ctrl.setDurationMultiplier(0.5)
@@ -203,7 +354,7 @@ describe('7-stage geological state machine & shader target specs', () => {
 
 describe('VolcanoArScene custom GLB shader, mobile WebAR VFX, and unified grouping', () => {
   it('keeps exploration mode calm while retaining the subduction zone', () => {
-    const { group } = createAuditedMeshyMockModel()
+    const { group } = createAuditedCutawayMockModel()
     const scene = new VolcanoArScene(group)
     expect(scene.getSimulationRoot()).toBe(scene.root)
     scene.setExplorationMode(true)
@@ -226,8 +377,9 @@ describe('VolcanoArScene custom GLB shader, mobile WebAR VFX, and unified groupi
     expect(deepAscent.visible).toBe(false)
     expect(boiling.visible).toBe(false)
     expect(eruption.visible).toBe(false)
-    expect(scene.magmaShaderUniforms.uMagmaLevel.value).toBeGreaterThan(0.5)
-    expect(scene.magmaShaderUniforms.uHeat.value).toBeGreaterThan(1.4)
+    expect(scene.getSnapshot().stage).toBe('NORMAL')
+    expect(scene.magmaShaderUniforms.uMagmaLevel.value).toBe(0)
+    expect(scene.magmaShaderUniforms.uHeat.value).toBe(0)
     expect(
       scene.getExplorationHotspotWorldPosition([0.048, 0.73, 0.05]).length(),
     ).toBeGreaterThan(0)
@@ -236,7 +388,7 @@ describe('VolcanoArScene custom GLB shader, mobile WebAR VFX, and unified groupi
   })
 
   it('injects custom onBeforeCompile magma shader onto GLB MeshStandardMaterial without stacking primitive spheres/cones/boxes', () => {
-    const { group, mesh } = createAuditedMeshyMockModel()
+    const { group, mesh } = createAuditedCutawayMockModel()
     const originalVertexCount = mesh.geometry.attributes.position.count
 
     const scene = new VolcanoArScene(group)
@@ -497,9 +649,13 @@ describe('VolcanoArScene custom GLB shader, mobile WebAR VFX, and unified groupi
     scene.dispose()
   })
 
-  it('smoothly lerps shader uniforms, PointLight intensities, and micro-shake across all 7 stages while keeping root anchor invariant', () => {
-    const { group } = createAuditedMeshyMockModel()
+  it('smoothly lerps visual state across all 7 stages while keeping the model transform invariant', () => {
+    const { group } = createAuditedCutawayMockModel()
     const scene = new VolcanoArScene(group)
+    const modelGroup = scene
+      .getSimulationRoot()
+      .getObjectByName('Primary volcano cutaway GLB')
+    expect(modelGroup).toBeDefined()
 
     const countNodes = (root: Object3D): number => {
       let count = 0
@@ -531,6 +687,9 @@ describe('VolcanoArScene custom GLB shader, mobile WebAR VFX, and unified groupi
       expect(scene.root.rotation.y).toBeCloseTo(initialRot.y)
       expect(scene.root.rotation.z).toBeCloseTo(initialRot.z)
       expect(scene.root.scale).toEqual(initialScale)
+      expect(modelGroup?.position.x).toBeCloseTo(0)
+      expect(modelGroup?.position.y).toBeCloseTo(0)
+      expect(modelGroup?.position.z).toBeCloseTo(0)
     }
 
     // At Stage 7 Eruption, magmaLevel -> 1.0 and heat -> 3.0

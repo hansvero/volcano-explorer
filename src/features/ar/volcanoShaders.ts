@@ -63,7 +63,7 @@ export interface CloudPlumeUniforms {
 }
 
 /**
- * Injects an auto-masking vertical magma progression shader into the Meshy AI
+ * Injects an auto-masking vertical magma progression shader into the
  * volcano GLB's MeshStandardMaterial via onBeforeCompile.
  *
  * - Masks baked orange/red magma pixels in the chamber, main conduit, and lateral sills/dikes,

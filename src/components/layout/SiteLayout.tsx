@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { navigationItems } from '../../data/navigation'
 import './SiteLayout.css'
 
 export function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
 
   function closeMenu() {
     setMenuOpen(false)
@@ -77,8 +78,9 @@ export function SiteLayout() {
               VOLCANO EXPLORER
             </Link>
             <p>
-              Media pembelajaran vulkanologi interaktif untuk memahami struktur,
-              proses, dan kesiapsiagaan.
+              {pathname === '/ar'
+                ? 'Simulasi edukatif untuk mempelajari proses geologi gunung berapi dari pembentukan magma hingga erupsi.'
+                : 'Media pembelajaran vulkanologi interaktif untuk memahami struktur, proses, dan kesiapsiagaan.'}
             </p>
           </div>
           <div className="footer-credits">

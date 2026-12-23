@@ -27,7 +27,7 @@ volcano-explorer/
 │   │   │   ├── volcano-target.svg          # Desain kartu target pelacakan (cetak 14 cm)
 │   │   │   └── volcano.mind                # Berkas hasil kompilasi target MindAR v2
 │   │   └── models/
-│   │       └── volcano-meshy-cutaway.glb   # Model 3D penampang stratovolkano tunggal
+│   │       └── volcano-cutaway.glb   # Model 3D penampang stratovolkano tunggal
 │   └── audio/
 │       ├── 01_normal_wind.mp3              # SFX Tahap 1 — Angin lembut kondisi awal
 │       ├── 02_subduction_rumble.mp3        # SFX Tahap 2 — Gemuruh lempeng subduksi
@@ -35,7 +35,8 @@ volcano-explorer/
 │       ├── 04_magma_bubbling.mp3           # SFX Tahap 4 — Gelembung akumulasi dapur magma
 │       ├── 05_gas_hiss.mp3                 # SFX Tahap 5 — Desisan tekanan gas volatil
 │       ├── 06_seismic_activity.mp3         # SFX Tahap 6 — Gempa vulkanik & retakan batuan
-│       └── 07_eruption_boom.mp3            # SFX Tahap 7 — Ledakan & gemuruh erupsi puncak
+│       ├── 07_eruption_boom.mp3            # SFX Tahap 7 — Ledakan & gemuruh erupsi puncak
+│       └── narration/                      # Narasi MP3 untuk Preview 3D Non-AR
 ├── src/
 │   ├── components/
 │   │   └── layout/
@@ -45,26 +46,37 @@ volcano-explorer/
 │   │   ├── navigation.ts                   # Konfigurasi 4 menu navigasi utama
 │   │   ├── exploreComponents.ts            # Koordinat 3D, offset kamera & materi 6 anatomi gunung
 │   │   ├── mitigationContent.ts            # Data 4 status PVMBG, 3 fase, 6 tanda alam & 5 bahaya
-│   │   └── mitigationContent.test.ts       # Pengujian integritas konten mitigasi
 │   ├── features/
 │   │   ├── ar/
 │   │   │   ├── ArExperience.tsx            # Halaman /ar (pengalih MindAR & Pratinjau 3D, UI 7 tahap)
 │   │   │   ├── ArExperience.css
+│   │   │   ├── previewCinematicCamera.ts   # Jalur kamera sinematik berbasis anchor untuk Preview 3D
 │   │   │   ├── volcanoArScene.ts           # Orkestrator objek 3D, VFX 7 tahap & getSimulationRoot()
 │   │   │   ├── volcanoShaders.ts           # Custom GLSL (onBeforeCompile magma, blowout, X-Ray, lava)
+│   │   │   ├── volcanoRendering.ts         # Konfigurasi renderer dan warna bersama
 │   │   │   ├── proceduralTextures.ts       # Generator tekstur radial/awan Canvas 2D & fallback DataTexture
 │   │   │   ├── geologicalSimulation.ts     # State machine 7 tahap & interpolasi bobot visual
 │   │   │   ├── VolcanoAudioManager.ts      # Pengelola Web Audio API crossfade & unlock seluler
-│   │   │   ├── volcanoArScene.test.ts      # Pengujian unit scene 3D, shader hook & invarian anchor
-│   │   │   └── target-compiler.test.ts     # Pengujian kompatibilitas target volcano.mind
+│   │   │   ├── PreviewNarrationManager.ts  # Pengelola narasi Preview 3D
 │   │   ├── explore/
 │   │   │   ├── ExploreExperience.tsx       # Halaman /explore (viewer 3D, 6 pin 2D & floating callout)
 │   │   │   ├── ExploreExperience.css
-│   │   │   ├── exploreFocus.ts             # Perhitungan proyeksi hotspot, fokus kamera & clamping kartu
-│   │   │   └── exploreData.test.ts         # Pengujian data anatomi & matematika proyeksi/clamping
+│   │   │   └── exploreFocus.ts             # Perhitungan proyeksi hotspot, fokus kamera & clamping kartu
 │   │   └── mitigation/
 │   │       ├── MitigationExperience.tsx    # Halaman /mitigation interaktif
 │   │       └── MitigationExperience.css
+│   ├── tests/
+│   │   ├── data/
+│   │   │   └── mitigationContent.test.ts
+│   │   └── features/
+│   │       ├── ar/
+│   │       │   ├── arPlacement.test.ts
+│   │       │   ├── narrationAssets.test.ts
+│   │       │   ├── previewCinematicCamera.test.ts
+│   │       │   ├── target-compiler.test.ts
+│   │       │   └── volcanoArScene.test.ts
+│   │       └── explore/
+│   │           └── exploreData.test.ts
 │   ├── pages/
 │   │   ├── LandingPage.tsx                 # Halaman Beranda (/)
 │   │   ├── LandingPage.css
@@ -105,23 +117,28 @@ flowchart TD
 ## 5. Keputusan Arsitektur Inti
 
 ### 5.1 Pemakaian Bersama Model 3D Tunggal (`Single Model Source`)
-Aplikasi memuat satu berkas model penampang stratovolkano (`public/assets/models/volcano-meshy-cutaway.glb`) baik untuk `/explore` maupun `/ar`. Koordinat geometri dinormalisasi melalui `normalizeVolcanoModel()` dan `getVolcanoPlacement()` sehingga pusat horizontal model sejajar titik asal `(0, 0, 0)` dan alas bawahnya menapak tepat pada bidang `Y = 0` dengan proporsi lebar `0.66` terhadap lebar kartu target.
+Aplikasi memuat satu berkas model penampang stratovolkano (`public/assets/models/volcano-cutaway.glb`) baik untuk `/explore` maupun `/ar`. Koordinat geometri dinormalisasi melalui `normalizeVolcanoModel()` dan `getVolcanoPlacement()` sehingga pusat horizontal model sejajar titik asal `(0, 0, 0)` dan alas bawahnya menapak tepat pada bidang `Y = 0` dengan proporsi lebar `0.66` terhadap lebar kartu target.
 
 ### 5.2 Mekanisme `VolcanoArScene.getSimulationRoot()`
 Seluruh elemen visual 3D—meliputi mesh `.glb` yang telah diinjeksi custom shader, penampang X-Ray volume mantel dan lempeng subduksi, zona pelelehan, sulur suplai magma, kubah pendidihan, partikel uap/gas/abu, bom vulkanik, pecahan batu kaldera, aliran lava lereng, serta `PointLight` dinamis—dikelompokkan ke dalam satu hierarki `THREE.Group` terpadu yang dikembalikan oleh `VolcanoArScene.getSimulationRoot()`.
 - **Pada Mode Pratinjau 3D (`/ar` Non-AR):** Grup dari `getSimulationRoot()` dilampirkan ke `previewScene` dengan kamera `PerspectiveCamera` dan `OrbitControls`.
-- **Pada Mode Kamera WebAR (`/ar` MindAR):** Grup yang sama siap dipindahkan langsung ke `anchor.group` hasil `runtime.addAnchor(0)` sehingga seluruh animasi 7 tahap otomatis mengikuti matriks transformasi pelacakan kartu `volcano.mind` tanpa duplikasi scene maupun pemuatan ulang berkas `.glb`.
-- **Pada Halaman Eksplorasi (`/explore`):** `VolcanoArScene` dijalankan dengan `setExplorationMode(true)` yang mengunci pendaran penampang internal pada kondisi tenang yang mudah dibaca tanpa memicu guncangan atau partikel letusan.
+- Kamera Preview 3D mengikuti progres tahap simulasi dengan komposisi bertarget pada anchor aktual dari `exploreComponents.ts`. Shot subduksi tahap 2 berakhir pada front view yang sama dengan awal tahap 3 agar transisi batas tahap tidak bergeser lateral. Tahap 3–6 mempertahankan pandangan depan pada sumbu tengah model dan hanya melacak anchor secara vertikal; tidak ada orbit samping. Gerakan menggunakan delta time, berhenti saat simulasi dijeda, dan dapat ditahan pada viewport melalui pointer capture; OrbitControls tetap aktif. Reset kembali ke komposisi wide awal.
+- Jalur sinematik hanya dipasang pada Preview 3D. Mode MindAR mempertahankan kamera tracking dan transformasi anchor yang sudah ada.
+- **Pada Mode Kamera WebAR (`/ar` MindAR):** `ArExperience.tsx` memasang grup yang sama ke `anchor.group` hasil `runtime.addAnchor(0)` sehingga animasi 7 tahap mengikuti matriks transformasi pelacakan kartu `volcano.mind` tanpa duplikasi scene maupun pemuatan ulang berkas `.glb`. Validasi kamera dan tracking pada perangkat fisik tetap menjadi pekerjaan tersendiri.
+- **Pada Halaman Eksplorasi (`/explore`):** `VolcanoArScene` memuat GLB `volcano-cutaway.glb` yang sama dengan Preview Non-AR, memakai bobot visual tahap `NORMAL`, serta berbagi pencahayaan, koreksi warna, dan eksposur renderer. Tekstur tampak konsisten dengan kondisi awal simulasi tanpa guncangan atau partikel letusan.
 
 ### 5.3 Arsitektur Custom GLSL Shader & Optimasi Perangkat Seluler
 - **Injeksi Material (`onBeforeCompile`):** Mengubah `MeshStandardMaterial` bawaan model `.glb` secara langsung di GPU tanpa menumpuk geometri bola/tabung tambahan di atas tekstur penampang. Shader memetakan piksel magma secara kromatik dan mengendalikan kenaikan magma (`uMagmaLevel`), intensitas radiasi termal (`uHeat`), pergolakan konvektif FBM (`uChurn`), serta deformasi runtuhan kaldera puncak pada Tahap 7 (`uBlowout`).
 - **Proyeksi Partikel & Cahaya Invarian Skala:** Vertex shader partikel menghitung faktor skala dunia dari `modelViewMatrix` dan `projectionMatrix`, sedangkan `PointLight` menyesuaikan jarak jangkauan terhadap matriks transformasi grup sehingga ukuran partikel dan pantulan cahaya tampak konsisten baik pada ruang koordinat Pratinjau 3D maupun ruang piksel marker MindAR.
 - **Tanpa Alokasi Memori Per Frame:** Seluruh atribut `Float32Array` untuk `THREE.Points` dan matriks `InstancedMesh` dialokasikan satu kali saat konstruksi `VolcanoArScene` (`DynamicDrawUsage`), menghindari lonjakan *garbage collection* pada browser seluler. Tidak digunakan `EffectComposer` atau *post-processing bloom* yang membebani *fill-rate* GPU ponsel.
 
-### 5.4 Arsitektur Audio (`VolcanoAudioManager`)
-- Menggunakan `AudioContext` (beserta kompatibilitas `webkitAudioContext`) dengan satu `masterGain` untuk kontrol bisu/suara instan (`toggleMute()`) dan `GainNode` per suara aktif untuk transisi *linear ramp crossfade* selama `1.0` detik antar tahap serta `0.15` detik saat jeda.
-- Memanggil `unlock()` tepat pada interaksi klik pertama pengguna dengan memutar buffer hening singkat guna membuka pembatasan pemutaran audio otomatis pada Safari iOS dan Chrome Android.
-- Berkas audio diunduh dan didekode secara asinkron dengan penyimpanan *cache* `Map<GeologicalStageId, AudioBuffer>`. Kegagalan jaringan atau dekode pada satu berkas ditangkap secara aman (`console.warn`) sehingga tidak pernah menghentikan loop rendering WebGL.
+### 5.4 Arsitektur Audio (`VolcanoAudioManager` & `PreviewNarrationManager`)
+- `VolcanoAudioManager` menggunakan `AudioContext` (beserta kompatibilitas `webkitAudioContext`) dengan satu `masterGain` untuk mute efek suara dan `GainNode` per suara aktif untuk transisi *linear ramp crossfade* selama `1.0` detik antar tahap serta `0.15` detik saat jeda. Posisi loop efek suara disimpan saat jeda dan dilanjutkan saat simulasi diteruskan.
+- `unlock()` dipanggil melalui aksi **Mulai Simulasi** atau **Lanjutkan** untuk membuka pembatasan pemutaran otomatis browser; pemindaian marker dan pemuatan metadata aset tidak memulai audio.
+- Berkas efek suara diunduh dan didekode secara asinkron dengan penyimpanan *cache* `Map<GeologicalStageId, AudioBuffer>`. Kegagalan jaringan atau dekode tidak menghentikan loop rendering WebGL dan dilaporkan pada antarmuka.
+- `PreviewNarrationManager` memakai satu elemen HTML audio bersama untuk Pratinjau 3D Non-AR dan Kamera WebAR. Tujuh tahap dipetakan ke `public/audio/narration/narration-stage-01.mp3` s/d `narration-stage-07.mp3`; metadata durasi disiapkan sebelum simulasi AR dapat dimulai. Narasi hanya diputar setelah aksi pengguna dan dapat dijeda/dilanjutkan dari posisinya.
+- Pada kedua mode, pergantian tahap mengubah narasi dan efek suara sesuai pemetaan bersama. Replay hanya mengulang narasi tahap aktif; kontrol mute narasi terpisah dari mute efek suara.
+- Saat narasi terdengar dan tidak di-mute, `VolcanoAudioManager` merendahkan efek suara ke `20%`; perubahan gain diramp bertahap selama `0.35` detik dan dipulihkan setelah narasi berhenti. Durasi tahap memakai metadata narasi dan jeda visual tetap `2.5` detik; skala durasi menyesuaikan laju narasi agar tetap sinkron.
 
 ### 5.5 Manajemen Siklus Hidup & Pembersihan Memori
 Saat pengguna berpindah halaman atau berganti mode antara Kamera WebAR dan Pratinjau 3D:

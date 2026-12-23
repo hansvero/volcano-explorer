@@ -66,7 +66,7 @@ import {
 
 export type VerticalSourceAxis = 'y' | 'z'
 
-// Both A01 and the Meshy cutaway GLB use Y-up in glTF space (+Y summit, +Z front cutaway).
+// The active cutaway GLB uses Y-up in glTF space (+Y summit, +Z front cutaway).
 export const A01_SOURCE_AXIS: VerticalSourceAxis = 'y'
 export const CUTAWAY_ANGLE = Math.PI / 2 + 0.02
 
@@ -82,7 +82,7 @@ export interface NormalizedVolcanoModel {
 
 const TARGET_WIDTH_FRACTION = 0.66
 
-// Audited dimensions of volcano-meshy-cutaway.glb in Three.js Y-up space
+// Audited dimensions of volcano-cutaway.glb in Three.js Y-up space
 const AUDITED_SIZE = new Vector3(1.899512, 1.650534, 1.761681)
 const AUDITED_CENTER = new Vector3(-0.001934, -0.002443, -0.00179)
 
@@ -803,7 +803,7 @@ export class VolcanoArScene {
     this.root.add(modelFrame)
     modelFrame.add(this.unifiedGroup)
 
-    this.glbShakeGroup.name = 'Primary Meshy volcano cutaway GLB'
+    this.glbShakeGroup.name = 'Primary volcano cutaway GLB'
     this.glbShakeGroup.add(normalized.frame)
     this.unifiedGroup.add(this.glbShakeGroup)
 
@@ -1780,7 +1780,7 @@ export class VolcanoArScene {
     }
     const lavaMaterial = createMoltenTubeMaterial(this.lavaUniforms, false)
 
-    // Exact surface vertex contours measured on volcano-meshy-cutaway.glb slopes
+    // Exact surface vertex contours measured on volcano-cutaway.glb slopes
     // so TubeGeometry hugs the mountain rock tightly without floating in mid-air.
     const verifiedSlopeLavaRoutes: Array<{
       pts: [number, number, number][]
@@ -1863,6 +1863,14 @@ export class VolcanoArScene {
     return this.controller.getSnapshot()
   }
 
+  setNarrationStageDuration(index: number, durationSeconds: number): void {
+    this.controller.setNarrationStageDuration(index, durationSeconds)
+  }
+
+  clearNarrationStageDurations(): void {
+    this.controller.clearNarrationStageDurations()
+  }
+
   getSimulationRoot(): Group {
     return this.root
   }
@@ -1871,9 +1879,9 @@ export class VolcanoArScene {
     this.explorationMode = enabled
     if (enabled) {
       this.currentWeights = {
-        ...computeTargetWeightsForStage('AKUMULASI_MAGMA', 1),
+        ...computeTargetWeightsForStage('NORMAL', 1),
       }
-      this.applyVisualState('paused', 'AKUMULASI_MAGMA', 0)
+      this.applyVisualState('NORMAL', 0)
     }
   }
 
@@ -1948,7 +1956,7 @@ export class VolcanoArScene {
 
   update(deltaSeconds: number): GeologicalSimulationSnapshot {
     if (this.explorationMode) {
-      this.applyVisualState('paused', 'AKUMULASI_MAGMA', 0)
+      this.applyVisualState('NORMAL', 0)
       return this.controller.getSnapshot()
     }
     const dt = MathUtils.clamp(
@@ -1959,8 +1967,10 @@ export class VolcanoArScene {
     const snap = this.controller.update(dt)
 
     // Smooth frame-rate independent transitions via THREE.MathUtils.lerp
-    const smoothFactor = dt > 0 ? 1 - Math.exp(-7.5 * dt) : 0.25
-    this.lerpWeightsToward(snap.weights, smoothFactor)
+    if (snap.playbackState !== 'paused' || this.controller.isTransitioning) {
+      const smoothFactor = dt > 0 ? 1 - Math.exp(-7.5 * dt) : 0.25
+      this.lerpWeightsToward(snap.weights, smoothFactor)
+    }
 
     // Advance particle & shader animation clock only when actively running
     if (snap.playbackState === 'running') {
@@ -2030,15 +2040,10 @@ export class VolcanoArScene {
   }
 
   private applySnapshot(snapshot: GeologicalSimulationSnapshot): void {
-    this.applyVisualState(
-      snapshot.playbackState,
-      snapshot.stage,
-      snapshot.stageElapsedSeconds,
-    )
+    this.applyVisualState(snapshot.stage, snapshot.stageElapsedSeconds)
   }
 
   private applyVisualState(
-    playbackState: SimulationPlaybackState,
     stage: GeologicalStageId,
     stageElapsedSeconds: number,
   ): void {
@@ -2074,26 +2079,9 @@ export class VolcanoArScene {
         : 1
     const initialBlastFactor = 1 - initialBlastProgress
 
-    // Edifice micro-shake (Stage 6 subtle, Stage 7 stronger; returns smoothly to rest)
-    if (w.shakeIntensity > 0.008 && playbackState === 'running') {
-      const amp =
-        (w.shakeIntensity * 0.011 + initialBlastFactor * 0.032) *
-        this.avgScale
-      const shakeX = Math.sin(t * 37.0) * amp + Math.cos(t * 53.0) * amp * 0.45
-      const shakeY = Math.cos(t * 43.0) * amp * 0.55
-      const shakeZ = Math.sin(t * 31.0 + 1.2) * amp * 0.6
-      this.glbShakeGroup.position.set(
-        MathUtils.lerp(this.glbShakeGroup.position.x, shakeX, 0.5),
-        MathUtils.lerp(this.glbShakeGroup.position.y, shakeY, 0.5),
-        MathUtils.lerp(this.glbShakeGroup.position.z, shakeZ, 0.5),
-      )
-    } else {
-      this.glbShakeGroup.position.set(
-        MathUtils.lerp(this.glbShakeGroup.position.x, 0, 0.35),
-        MathUtils.lerp(this.glbShakeGroup.position.y, 0, 0.35),
-        MathUtils.lerp(this.glbShakeGroup.position.z, 0, 0.35),
-      )
-    }
+    // Keep the model transform invariant so MindAR tracking remains stable.
+    // Stage 6-7 visual effects continue through shaders and procedural VFX.
+    this.glbShakeGroup.position.set(0, 0, 0)
 
     this.initialBlastLight.visible = initialBlastFactor > 0.001
     this.initialBlastFlash.visible = initialBlastFactor > 0.001

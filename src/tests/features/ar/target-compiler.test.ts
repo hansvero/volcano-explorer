@@ -1,7 +1,7 @@
 import { loadImage } from 'canvas'
 import { describe, expect, it } from 'vitest'
 import { OfflineCompiler } from 'mind-ar/src/image-target/offline-compiler.js'
-import volcanoTarget from '../../../public/assets/markers/volcano-target.svg?raw'
+import volcanoTarget from '../../../../public/assets/markers/volcano-target.svg?raw'
 
 describe('MindAR offline image target compiler', () => {
   it('compiles the SVG to a .mind payload the runtime can decode', async () => {

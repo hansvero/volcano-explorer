@@ -13,8 +13,15 @@ export interface ExploreComponent {
   geologicalTerm: string
   description: string
   fact: string
+  references: readonly ExploreReference[]
   position: readonly [number, number, number]
   cameraOffset: readonly [number, number, number]
+}
+
+export interface ExploreReference {
+  institution: string
+  title: string
+  url: string
 }
 
 export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
@@ -24,9 +31,15 @@ export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
     name: 'Kawah',
     geologicalTerm: 'Crater',
     description:
-      'Cekungan di puncak gunung yang menjadi saluran keluarnya magma, gas vulkanik, dan material erupsi ke permukaan.',
-    fact:
-      'Bentuk kawah dapat melebar atau berubah setelah letusan kuat karena runtuhan tepi dan pengikisan material.',
+      'Kawah merupakan cekungan berbentuk mangkuk atau corong yang umumnya terletak di puncak gunung berapi, tepat di atas lubang keluarnya material vulkanik. Kawah terbentuk melalui proses erupsi dan dapat menjadi tempat keluarnya gas serta material vulkanik.',
+    fact: 'Kawah dapat menjadi tempat keluarnya gas dan material vulkanik.',
+    references: [
+      {
+        institution: 'NPS',
+        title: 'Volcanic Craters',
+        url: 'https://www.nps.gov/articles/000/volcanic-craters.htm',
+      },
+    ],
     position: [0.048, 0.73, 0.05],
     cameraOffset: [0.48, 0.34, 0.82],
   },
@@ -34,11 +47,17 @@ export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
     id: 'conduit',
     number: 2,
     name: 'Pipa Kepundan',
-    geologicalTerm: 'Main Conduit / Vent',
+    geologicalTerm: 'Main Conduit',
     description:
-      'Saluran vertikal utama di tengah tubuh gunung yang menghubungkan dapur magma langsung menuju puncak kawah.',
-    fact:
-      'Tekanan gas dan magma dapat berubah sepanjang pipa, sehingga kecepatan keluarnya material erupsi juga bervariasi.',
+      'Pipa kepundan merupakan saluran di dalam tubuh gunung berapi yang menghubungkan tempat penyimpanan magma dengan lubang keluarnya magma di permukaan. Melalui saluran ini, magma dapat bergerak naik menuju kawah atau vent.',
+    fact: 'Pipa kepundan menghubungkan penyimpanan magma dengan vent di permukaan.',
+    references: [
+      {
+        institution: 'NPS',
+        title: 'Anatomy of a Volcano',
+        url: 'https://www.nps.gov/subjects/volcanoes/anatomy-of-a-volcano.htm',
+      },
+    ],
     position: [0.03, 0.2, 0.17],
     cameraOffset: [0.56, 0.28, 0.9],
   },
@@ -48,9 +67,25 @@ export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
     name: 'Retakan Samping',
     geologicalTerm: 'Dike & Sill',
     description:
-      'Jalur intrusi magma bercabang: dike memotong lapisan batuan secara vertikal atau miring, sedangkan sill menyusup sejajar lapisan.',
-    fact:
-      'Intrusi samping dapat membuka jalur baru bagi magma dan membentuk kubah atau vent tambahan di lereng.',
+      'Retakan samping merupakan jalur intrusi magma di dalam batuan. Dike terbentuk ketika magma menyusup dan memotong lapisan batuan, sedangkan sill terbentuk ketika magma menyusup sejajar dengan lapisan batuan.',
+    fact: 'Dike memotong lapisan batuan, sedangkan sill menyusup sejajar lapisan.',
+    references: [
+      {
+        institution: 'USGS',
+        title: 'Dike',
+        url: 'https://volcanoes.usgs.gov/vsc/glossary/dike.html',
+      },
+      {
+        institution: 'USGS',
+        title: 'Principal Types of Volcanoes',
+        url: 'https://pubs.usgs.gov/gip/volc/types.html',
+      },
+      {
+        institution: 'Geology.com',
+        title: 'Igneous Rocks and Volcanic Landforms',
+        url: 'https://geology.com/rocks/igneous-and-volcanic-structures/',
+      },
+    ],
     position: [0.15, 0.02, 0.32],
     cameraOffset: [0.62, 0.25, 0.88],
   },
@@ -60,9 +95,20 @@ export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
     name: 'Lapisan Stratovolkano',
     geologicalTerm: 'Strata Layers',
     description:
-      'Susunan berlapis antara aliran lava beku dan endapan material piroklastik dari rangkaian letusan masa lalu.',
-    fact:
-      'Perbedaan warna dan ketebalan lapisan membantu membaca sejarah aktivitas serta jenis erupsi yang pernah terjadi.',
+      'Lapisan stratovolkano merupakan susunan material vulkanik yang terbentuk dari aktivitas erupsi berulang. Lapisan ini umumnya terdiri atas endapan aliran lava yang berselang-seling dengan abu dan material piroklastik yang mengendap di tubuh gunung berapi.',
+    fact: 'Lapisan tefra yang berselang-seling dengan aliran lava membentuk stratovolkano.',
+    references: [
+      {
+        institution: 'USGS',
+        title: 'Principal Types of Volcanoes',
+        url: 'https://pubs.usgs.gov/gip/volc/types.html',
+      },
+      {
+        institution: 'USGS',
+        title: 'Volcanoes!: Lesson 1',
+        url: 'https://pubs.usgs.gov/gip/70043848/lesson-1.pdf',
+      },
+    ],
     position: [-0.18, 0.34, 0.46],
     cameraOffset: [0.66, 0.32, 0.92],
   },
@@ -72,9 +118,20 @@ export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
     name: 'Dapur Magma',
     geologicalTerm: 'Magma Chamber',
     description:
-      'Rongga penampungan magma cair bersuhu tinggi dan bertekanan besar di bagian bawah tubuh gunung berapi.',
-    fact:
-      'Magma dapat bermigrasi, bercampur, atau mengembangkan gas sebelum naik menuju pipa kepundan.',
+      'Dapur magma merupakan zona di bawah gunung berapi tempat magma tersimpan sebelum mengalami pergerakan menuju permukaan atau memicu erupsi.',
+    fact: 'Dapur magma adalah zona penyimpanan magma di bawah vent sebelum erupsi.',
+    references: [
+      {
+        institution: 'USGS',
+        title: 'Magma Chamber',
+        url: 'https://volcano.wr.usgs.gov/vsc/glossary/magma_chamber.html',
+      },
+      {
+        institution: 'NPS',
+        title: 'Anatomy of a Volcano',
+        url: 'https://www.nps.gov/subjects/volcanoes/anatomy-of-a-volcano.htm',
+      },
+    ],
     position: [-0.05, -0.48, 0.65],
     cameraOffset: [0.66, 0.18, 0.82],
   },
@@ -84,9 +141,20 @@ export const EXPLORE_COMPONENTS: readonly ExploreComponent[] = [
     name: 'Zona Subduksi & Mantel',
     geologicalTerm: 'Subduction Zone & Mantle',
     description:
-      'Area penunjaman lempeng tektonik di bawah kerak bumi yang memicu pelelehan batuan mantel menjadi pasokan magma baru.',
-    fact:
-      'Air dan material terubah pada lempeng yang menunjam menurunkan titik lebur mantel dan membantu pembentukan magma.',
+      'Zona subduksi merupakan wilayah pertemuan lempeng tektonik tempat lempeng samudra menunjam ke bawah lempeng lainnya. Pada kedalaman tertentu, fluida yang dilepaskan dari lempeng yang menunjam membantu proses pelelehan sebagian mantel di atasnya sehingga menghasilkan magma.',
+    fact: 'Fluida dari lempeng yang menunjam membantu pelelehan sebagian mantel di atasnya.',
+    references: [
+      {
+        institution: 'USGS',
+        title: 'Dynamic Planet',
+        url: 'https://volcanoes.usgs.gov/about/edu/dynamicplanet/nutshell.php',
+      },
+      {
+        institution: 'NPS',
+        title: 'Subduction Zones',
+        url: 'https://www.nps.gov/subjects/geology/plate-tectonics-subduction-zones.htm',
+      },
+    ],
     position: [-0.06, -1.09, 0.58],
     cameraOffset: [0.72, -0.12, 0.92],
   },
