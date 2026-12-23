@@ -1,52 +1,176 @@
 # Volcano Explorer
+**Media Pembelajaran Vulkanologi Interaktif Berbasis 3D dan Web Augmented Reality**
 
-Media pembelajaran vulkanologi interaktif berbasis web, penampang anatomi 3D, simulasi proses geologi 7 tahap, audio terintegrasi, dan Web Augmented Reality (WebAR).
+Volcano Explorer merupakan media pembelajaran berbasis web yang dikembangkan untuk membantu pengguna memahami anatomi gunung berapi, proses geologi pembentuk aktivitas vulkanik, serta prinsip dasar mitigasi bencana gunung api melalui pengalaman belajar yang visual dan interaktif.
 
-## Status Dokumentasi
-Dokumentasi proyek versi 2.0 — diperbarui 23 Desember 2026.
+Proyek ini mengintegrasikan visualisasi penampang gunung berapi tiga dimensi, simulasi proses geologi dalam tujuh tahapan, narasi audio, efek suara, dan teknologi Web Augmented Reality (WebAR). Melalui pendekatan tersebut, pengguna dapat mengeksplorasi struktur internal gunung berapi sekaligus mengamati bagaimana proses vulkanologi berlangsung dari kondisi awal hingga erupsi.
 
-## Mulai Membaca
-1. [docs/00-PROJECT-OVERVIEW.md](./docs/00-PROJECT-OVERVIEW.md) — gambaran proyek, tujuan, dan ruang lingkup 4 halaman aktif.
-2. [docs/01-TEAM-ROLES.md](./docs/01-TEAM-ROLES.md) — pembagian tanggung jawab tim dan kontrak integrasi WebAR.
-3. [docs/03-TECHNICAL-ARCHITECTURE.md](./docs/03-TECHNICAL-ARCHITECTURE.md) — tumpukan teknologi, struktur direktori, serta arsitektur Three.js, MindAR, dan Web Audio API.
-4. [docs/09-DEVELOPMENT-STANDARDS.md](./docs/09-DEVELOPMENT-STANDARDS.md) — standar rekayasa perangkat lunak, manajemen memori WebGL/Audio, dan ketepatan ilmiah.
+## Tentang Proyek
+Fenomena vulkanologi melibatkan berbagai proses geologi yang berlangsung di bawah permukaan bumi dan tidak dapat diamati secara langsung dalam kehidupan sehari-hari. Proses seperti pembentukan magma, pergerakan magma melalui kerak bumi, akumulasi magma, eksolusi gas, hingga erupsi memerlukan pemahaman mengenai hubungan antara struktur geologi dan dinamika aktivitas vulkanik.
 
-## Indeks Dokumentasi (`docs/`)
-- [00-PROJECT-OVERVIEW.md](./docs/00-PROJECT-OVERVIEW.md) — Identitas proyek, tujuan, dan ruang lingkup v2.0
-- [01-TEAM-ROLES.md](./docs/01-TEAM-ROLES.md) — Pembagian tugas Member A & Member B
-- [02-FUNCTIONAL-REQUIREMENTS.md](./docs/02-FUNCTIONAL-REQUIREMENTS.md) — Spesifikasi fungsional 4 route aktif
-- [03-TECHNICAL-ARCHITECTURE.md](./docs/03-TECHNICAL-ARCHITECTURE.md) — Arsitektur teknis & `VolcanoArScene.getSimulationRoot()`
-- [04-UI-UX-GUIDELINES.md](./docs/04-UI-UX-GUIDELINES.md) — Pedoman desain editorial *dark mode* & tata letak antarmuka
-- [05-3D-ASSETS-SOURCES-LICENSING.md](./docs/05-3D-ASSETS-SOURCES-LICENSING.md) — Kebijakan dan indeks dokumentasi aset
-- [06-STORYBOARD-AND-SIMULATION.md](./docs/06-STORYBOARD-AND-SIMULATION.md) — Rancangan naratif, visual prosedural, dan audio Simulasi Geologi 7 Tahap
-- [07-DEVELOPMENT-ROADMAP.md](./docs/07-DEVELOPMENT-ROADMAP.md) — Peta jalan pengembangan & status milestone
-- [08-TESTING-AND-ACCEPTANCE.md](./docs/08-TESTING-AND-ACCEPTANCE.md) — Skenario pengujian (`T01`–`T15`) & kriteria penerimaan WebAR
-- [09-DEVELOPMENT-STANDARDS.md](./docs/09-DEVELOPMENT-STANDARDS.md) — Standar kode TypeScript, memori WebGL/Audio, dan validasi ilmiah
-- [10-DEVELOPMENT-LOG.md](./docs/10-DEVELOPMENT-LOG.md) — Catatan perkembangan kronologis & *Architecture Decision Records*
-- [WEBAR-HTTPS-TESTING.md](./docs/WEBAR-HTTPS-TESTING.md) — Panduan pengujian kamera smartphone melalui Cloudflare HTTPS Quick Tunnel
+Volcano Explorer dikembangkan untuk menyajikan materi tersebut melalui media pembelajaran digital yang menggabungkan penjelasan ilmiah dengan representasi visual tiga dimensi.
+
+Pengguna tidak hanya membaca materi, tetapi juga dapat berinteraksi dengan bagian-bagian anatomi gunung berapi, mengikuti simulasi perubahan kondisi geologi, dan menampilkan model pembelajaran dalam lingkungan nyata melalui kamera smartphone.
+
+## Tujuan Pengembangan
+Volcano Explorer memiliki beberapa tujuan utama:
+
+- Memperkenalkan struktur anatomi gunung berapi beserta fungsi setiap bagiannya.
+- Membantu pengguna memahami rangkaian proses geologi yang berkaitan dengan aktivitas vulkanik.
+- Menyajikan materi vulkanologi melalui simulasi visual tiga dimensi yang interaktif.
+- Memanfaatkan teknologi WebAR sebagai alternatif penyajian objek pembelajaran dalam lingkungan nyata.
+- Meningkatkan pemahaman dasar mengenai aktivitas vulkanik dan mitigasi bencana gunung api.
+
+## Fitur Utama
+
+### 1. Eksplorasi Anatomi Gunung Berapi
+Menyediakan visualisasi penampang tiga dimensi stratovolkano yang memungkinkan pengguna mengenali struktur internal gunung berapi.
+
+Terdapat enam bagian utama yang dapat dieksplorasi:
+
+- Kawah.
+- Pipa kepundan.
+- Retakan samping.
+- Lapisan stratovolkano.
+- Dapur magma.
+- Zona subduksi dan mantel.
+
+Setiap bagian dilengkapi titik interaksi dan penjelasan mengenai karakteristik, fungsi, serta keterkaitannya dengan sistem vulkanik.
+
+### 2. Simulasi Proses Geologi Tujuh Tahap
+Menyajikan simulasi interaktif mengenai rangkaian proses geologi yang berkaitan dengan aktivitas gunung berapi.
+
+| Tahap | Proses Geologi |
+|---|---|
+| 1 | Kondisi Awal Gunung Berapi |
+| 2 | Proses Pembentukan Magma |
+| 3 | Pergerakan Magma Menuju Kerak Bumi |
+| 4 | Akumulasi Magma di Dapur Magma |
+| 5 | Peningkatan Tekanan dan Eksolusi Gas |
+| 6 | Aktivitas Vulkanik Menjelang Erupsi |
+| 7 | Erupsi Gunung Berapi |
+
+Setiap tahapan divisualisasikan melalui animasi tiga dimensi dan perubahan kondisi objek sesuai proses yang sedang berlangsung.
+
+Simulasi juga dilengkapi dengan:
+
+- Narasi audio yang menjelaskan setiap tahapan.
+- Efek suara yang disesuaikan dengan kejadian dalam simulasi.
+- Pergerakan kamera sinematik pada mode pratinjau 3D.
+- Kontrol mulai, jeda, lanjutkan, dan reset simulasi.
+
+### 3. Web Augmented Reality (WebAR)
+Menghadirkan pengalaman pembelajaran berbasis augmented reality melalui kamera smartphone.
+
+Dengan memindai marker yang telah disediakan, pengguna dapat menampilkan model gunung berapi tiga dimensi dalam lingkungan nyata. Mode WebAR juga mendukung simulasi geologi tujuh tahap yang dilengkapi narasi dan efek suara sesuai dengan kejadian visual. Audio mulai diputar setelah pengguna menekan **Mulai Simulasi**; pemindaian marker saja tidak memulai audio.
+
+Pengalaman ini dijalankan melalui browser yang mendukung WebAR tanpa memerlukan instalasi aplikasi augmented reality terpisah.
+
+### 4. Edukasi Mitigasi Bencana Vulkanik
+Menyediakan materi edukasi mengenai aktivitas dan potensi bahaya gunung berapi sebagai pengenalan terhadap kesiapsiagaan bencana.
+
+Materi mencakup:
+
+- Empat tingkat status aktivitas gunung api.
+- Tiga fase keselamatan.
+- Tanda-tanda awal aktivitas vulkanik.
+- Jenis bahaya yang berkaitan dengan erupsi.
+- Referensi informasi kebencanaan dari PVMBG dan BNPB.
+
+Informasi disajikan sebagai materi edukasi dan bukan pengganti arahan resmi dari otoritas kebencanaan.
+
+## Struktur Halaman Aplikasi
+Volcano Explorer memiliki empat halaman utama:
+
+| Route | Halaman | Deskripsi |
+|---|---|---|
+| `/` | Beranda | Pengenalan proyek dan navigasi fitur pembelajaran. |
+| `/explore` | Eksplorasi Anatomi | Eksplorasi penampang gunung berapi dalam visualisasi 3D. |
+| `/ar` | Simulasi 3D dan WebAR | Simulasi geologi tujuh tahap melalui mode Non-AR dan kamera WebAR. |
+| `/mitigation` | Mitigasi | Edukasi aktivitas, tanda bahaya, dan mitigasi bencana vulkanik. |
+
+## Teknologi yang Digunakan
+Proyek ini dikembangkan menggunakan teknologi web modern dengan dukungan visualisasi tiga dimensi, augmented reality, dan pengelolaan audio.
+
+| Teknologi | Peran |
+|---|---|
+| React 19 | Pengembangan antarmuka pengguna. |
+| TypeScript | Pengembangan aplikasi dengan sistem tipe statis. |
+| Vite | Development server dan proses build. |
+| Three.js | Visualisasi dan interaksi objek tiga dimensi. |
+| MindAR | Pelacakan marker untuk pengalaman WebAR. |
+| Web Audio API | Pengelolaan narasi dan efek suara. |
+| GLSL Shaders | Penerapan efek visual pada objek 3D. |
+| Vitest | Pengujian otomatis aplikasi. |
 
 ## Menjalankan Proyek
-Aplikasi dibangun di atas React 19, TypeScript, Vite, Three.js `0.160.0`, MindAR `1.2.5`, dan Web Audio API. Jalankan dari direktori root proyek:
+
+### Persyaratan
+Pastikan Node.js dan npm telah terpasang pada komputer.
+
+### Instalasi
+Clone repository dan masuk ke direktori proyek:
+
+```bash
+git clone https://github.com/hansvero/volcano-explorer.git
+cd volcano-explorer
+```
+
+Instal seluruh dependensi:
 
 ```bash
 npm install
+```
+
+Jalankan development server:
+
+```bash
 npm run dev
 ```
 
-Pemeriksaan tipe TypeScript, pengujian unit Vitest, dan build produksi:
+### Pemeriksaan dan Build
+Jalankan pemeriksaan tipe TypeScript:
 
 ```bash
 npm run typecheck
+```
+
+Jalankan pengujian otomatis:
+
+```bash
 npm test
+```
+
+Buat build produksi:
+
+```bash
 npm run build
+```
+
+Untuk menjalankan hasil build secara lokal:
+
+```bash
 npm run preview
 ```
 
-## Ringkasan Kondisi Produk Saat Ini
-- **Empat halaman aktif:** Beranda (`/`), Eksplorasi Anatomi 3D (`/explore`), WebAR & Simulasi Geologi 7 Tahap (`/ar`), serta Edukasi Mitigasi (`/mitigation`).
-- **`/explore`:** Menampilkan penampang stratovolkano 3D dan zona subduksi dalam kondisi tenang, 6 titik interaksi (*3D-to-2D projected hotspots*), *smooth camera focus*, kartu dialog putih melayang (*floating callout*) bergaris penunjuk oranye, dan panel detail anatomi.
-- **`/ar`:** Memadukan mode **Pratinjau Penampang 3D (Non-AR)** dan mode **Kamera WebAR (MindAR)** dengan target `volcano.mind`, grup simulasi terintegrasi, custom GLSL shaders, sistem partikel erupsi 7 tahap, SFX, dan narasi Preview.
-- **`/mitigation`:** Menyediakan selector 4 tingkat status gunung api PVMBG, tab 3 fase keselamatan, 6 kartu deteksi dini tanda alam, 5 kartu bahaya vulkanik, serta rujukan resmi MAGMA Indonesia (PVMBG) dan BNPB.
-- **Validasi perangkat fisik:** Integrasi grup simulasi ke `anchor.group` tersedia. Pengujian kamera belakang, tracking stabil, dan audio pada smartphone fisik melalui HTTPS masih menunggu; lihat status T12–T13 di [docs/08-TESTING-AND-ACCEPTANCE.md](./docs/08-TESTING-AND-ACCEPTANCE.md).
+## Dokumentasi Proyek
+Dokumentasi pengembangan dan informasi teknis tersedia dalam direktori [`docs/`](./docs/).
 
-Lihat [assets-documentation/README.md](./assets-documentation/README.md) untuk indeks dokumentasi aset. Sumber dan lisensi yang belum memiliki bukti tetap ditandai belum terverifikasi.
+Dokumen utama:
+
+- [Project Overview](./docs/00-PROJECT-OVERVIEW.md) — gambaran umum, tujuan, dan ruang lingkup proyek.
+- [Team Roles](./docs/01-TEAM-ROLES.md) — pembagian tanggung jawab pengembangan.
+- [Technical Architecture](./docs/03-TECHNICAL-ARCHITECTURE.md) — arsitektur dan teknologi aplikasi.
+- [Storyboard and Simulation](./docs/06-STORYBOARD-AND-SIMULATION.md) — rancangan simulasi geologi tujuh tahap.
+- [Testing and Acceptance](./docs/08-TESTING-AND-ACCEPTANCE.md) — skenario dan kriteria pengujian.
+- [Development Standards](./docs/09-DEVELOPMENT-STANDARDS.md) — standar pengembangan aplikasi.
+- [Asset Documentation](./assets-documentation/README.md) — dokumentasi aset dan sumber penggunaannya.
+
+## Pengembangan
+Volcano Explorer dikembangkan sebagai proyek media pembelajaran yang mengintegrasikan teknologi web dengan visualisasi geologi untuk mendukung penyampaian materi vulkanologi secara interaktif.
+
+Pengembangannya berfokus pada penyajian informasi yang mudah dipahami, visualisasi yang informatif, serta pengalaman belajar yang dapat diakses melalui perangkat desktop maupun smartphone yang kompatibel.
+
+---
+
+**Volcano Explorer — Exploring Volcanoes Through Interactive 3D and Augmented Reality.**
